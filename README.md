@@ -1,13 +1,51 @@
-![SalsaNOW_Banner](https://salsanowfiles.work/RepoImages/SalsaNOW_Banner.png)
+# NoteNOW
 
-**Updater exe: https://salsa.salsanowfiles.work/**
+**NoteNOW** is an experimental, non-commercial community fork of [SalsaNOW](https://github.com/SalsaNOW/SalsaNOW), focused on evolving its Windows / GeForce NOW session tooling under a distinct project identity.
 
-**Documentation Website: https://documentation.salsanowfiles.work**
+> **Status:** Phase 0 — repository preparation. No NoteNOW release is available yet.
 
-**Ko-fi Link: https://ko-fi.com/dpadguy**
+## Relationship to SalsaNOW
 
-**Discord Server: https://discord.gg/FTFvhBGPzd**
+- Upstream project: [SalsaNOW/SalsaNOW](https://github.com/SalsaNOW/SalsaNOW)
+- This repository is a fork and retains upstream history.
+- NoteNOW is an independent community project and is not affiliated with or endorsed by NVIDIA.
+- Changes derived from SalsaNOW remain subject to the upstream **PolyForm Noncommercial 1.0.0** license. See [LICENSE](LICENSE) before using, modifying, or redistributing this code.
 
-Project can contain and rely on closed source, proprietary software, SalsaNOW is fully open source.
+## Project goals
 
-Pull requests are disabled at the moment.
+1. Preserve a working baseline before making behavioral changes.
+2. Audit security-sensitive startup, networking, persistence, and process-management code.
+3. Separate platform integration from application logic over time.
+4. Improve diagnostics, recovery, documentation, and release reliability.
+5. Make changes in small, reviewable steps with tests wherever practical.
+
+## Current technical baseline
+
+The inherited application is a C# project targeting **.NET Framework 4.8** and built with MSBuild / NuGet. The original solution and project files are being retained during the initial baseline phase to avoid breaking the build while the code is audited.
+
+## Development
+
+To get a local working copy:
+
+```powershell
+git clone https://github.com/xElNyALF/NoteNow.git
+cd NoteNow
+git remote add upstream https://github.com/SalsaNOW/SalsaNOW.git
+git fetch upstream
+```
+
+Open the solution in Visual Studio 2022 or build with MSBuild after installing the .NET Framework 4.8 Developer Pack and restoring the NuGet packages.
+
+For now, use the `notenow/phase-0` branch for preparation work. Do not use this branch as a production release.
+
+## Security
+
+NoteNOW is not ready for general use or distribution. Security-sensitive inherited behavior is being reviewed before any public release. See [docs/SECURITY.md](docs/SECURITY.md).
+
+## Roadmap
+
+See [docs/PLAN.md](docs/PLAN.md) for the initial development phases.
+
+## Credits and notices
+
+NoteNOW builds on work from the SalsaNOW project and its contributors. Copyright and license notices from upstream must be preserved. The upstream license file is included unchanged in this repository.
