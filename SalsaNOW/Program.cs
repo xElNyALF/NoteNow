@@ -208,7 +208,7 @@ namespace SalsaNOW
             // Upload Crashlogs to paste.rs and show the user a link to forward to the Devs
             catch (Exception ex) 
             { 
-                SalsaLogger.UploadLogAndShowError(ex.Message);
+                SalsaLogger.ShowFatalError(ex.Message);
                 Environment.Exit(0);
             }
         }
