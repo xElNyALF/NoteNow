@@ -141,7 +141,7 @@ namespace NoteNOW
 
         private static bool SalsaSteamIsPresent()
         {
-            if (SalsaSettings.SalsaSteam)
+            if (NoteSettings.SalsaSteam)
                 return true;
 
             if (RegistryContains(Registry.CurrentUser, @"Software\Classes\steam\Shell\Open\Command", null, "SalsaSteam"))
