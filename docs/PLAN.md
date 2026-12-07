@@ -10,6 +10,8 @@
 - [ ] Reproduce the build on the maintainer's workstation.
 - [ ] Inventory runtime dependencies, downloaded payloads, and external endpoints.
 - [x] Remove the global accept-all TLS certificate callback.
+- [x] Disable automatic crash-log uploads; fatal errors are now shown locally.
+- [x] Add an initial inventory of inherited external services and download endpoints.
 - [ ] Build and runtime-test TLS rejection behavior after the most recent Phase 0 source changes.
 - [ ] Complete the remaining network, download-integrity, and system-impact review before distributing builds.
 
