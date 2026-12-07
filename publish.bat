@@ -2,10 +2,10 @@
 setlocal EnableExtensions
 
 set "ROOT=%~dp0"
-set "PROJECT=%ROOT%SalsaNOW\SalsaNOW.csproj"
-set "SOLUTION=%ROOT%SalsaNOW.sln"
+set "PROJECT=%ROOT%NoteNOW\NoteNOW.csproj"
+set "SOLUTION=%ROOT%NoteNOW.sln"
 set "OUT=%ROOT%publish"
-set "EXE=%ROOT%SalsaNOW\bin\Release\NoteNOW.exe"
+set "EXE=%ROOT%NoteNOW\bin\Release\NoteNOW.exe"
 set "TOOLS_DIR=%ROOT%.tools"
 set "NUGET=%TOOLS_DIR%\nuget.exe"
 set "MSBUILD="
@@ -69,6 +69,6 @@ if not exist "%EXE%" (
 copy /Y "%EXE%" "%OUT%\NoteNOW.exe" >nul
 
 echo.
-echo Done: "%OUT%\SalsaNOW.exe"
+echo Done: "%OUT%\NoteNOW.exe"
 start "" explorer.exe "%OUT%"
 endlocal

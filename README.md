@@ -21,7 +21,7 @@
 
 ## Current technical baseline
 
-The inherited application is a C# project targeting **.NET Framework 4.8** and built with MSBuild / NuGet. The original solution and project files are being retained during the initial baseline phase to avoid breaking the build while the code is audited.
+The inherited application is a C# project targeting **.NET Framework 4.8** and built with MSBuild / NuGet. The project has been renamed to `NoteNOW.sln` / `NoteNOW.csproj`; it continues to target .NET Framework 4.8 during the initial stabilization phase.
 
 ## Development
 
@@ -34,7 +34,7 @@ git remote add upstream https://github.com/SalsaNOW/SalsaNOW.git
 git fetch upstream
 ```
 
-Open the solution in Visual Studio 2022 or build with MSBuild after installing the .NET Framework 4.8 Developer Pack and restoring the NuGet packages.
+Open `NoteNOW.sln` in Visual Studio 2022 or build with MSBuild after installing the .NET Framework 4.8 Developer Pack and restoring the NuGet packages.
 
 For now, use the `notenow/phase-0` branch for preparation work. Do not use this branch as a production release.
 

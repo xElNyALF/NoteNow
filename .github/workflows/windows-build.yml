@@ -6,15 +6,15 @@ on:
       - master
       - "notenow/**"
     paths:
-      - "SalsaNOW/**"
-      - "SalsaNOW.sln"
+      - "NoteNOW/**"
+      - "NoteNOW.sln"
       - "publish.bat"
       - "packages.config"
       - ".github/workflows/windows-build.yml"
   pull_request:
     paths:
-      - "SalsaNOW/**"
-      - "SalsaNOW.sln"
+      - "NoteNOW/**"
+      - "NoteNOW.sln"
       - "publish.bat"
       - "packages.config"
       - ".github/workflows/windows-build.yml"
@@ -45,15 +45,15 @@ jobs:
           nuget-version: latest
 
       - name: Restore NuGet packages
-        run: nuget restore SalsaNOW.sln -PackagesDirectory packages -NonInteractive
+        run: nuget restore NoteNOW.sln -PackagesDirectory packages -NonInteractive
 
       - name: Build Release
-        run: msbuild SalsaNOW.sln /t:Rebuild /p:Configuration=Release /p:Platform="Any CPU" /m /v:minimal
+        run: msbuild NoteNOW.sln /t:Rebuild /p:Configuration=Release /p:Platform="Any CPU" /m /v:minimal
 
       - name: Verify executable was produced
         shell: pwsh
         run: |
-          $exe = Join-Path $env:GITHUB_WORKSPACE "SalsaNOW\bin\Release\NoteNOW.exe"
+          $exe = Join-Path $env:GITHUB_WORKSPACE "NoteNOW\bin\Release\NoteNOW.exe"
           if (-not (Test-Path -LiteralPath $exe -PathType Leaf)) {
             throw "Expected NoteNOW build output was not found: $exe"
           }
