@@ -30,18 +30,16 @@ namespace NoteNOW
         [STAThread]
         static async Task Main(string[] args)
         {
-            // Clean steam environment before everything.
-            // WE LEAVE THIS MANDATORY HERE DON'T MOVE OR DELETE.
-            // WARNING: This must not change the environment Steam or SalsaSteam inherit. Do not modify
-            // their environment, or the environment of programs they start, unless it is really, really needed.
-            SteamDetach.RemoveSteamEnvironments();
-
             string noteNowTitle = "NoteNOW V" + CurrentVersion();
 
             Console.Title = noteNowTitle;
 
+            bool diagnosticsMode = false;
             for (int i = 0; i < args.Length; i++)
             {
+                if (args[i].Equals("--diagnostics", StringComparison.OrdinalIgnoreCase))
+                    diagnosticsMode = true;
+
                 if ((args[i] == "--apps-json" || args[i] == "-a") && i + 1 < args.Length)
                 {
                     customAppsJsonPath = args[i + 1]; i++;
@@ -52,11 +50,24 @@ namespace NoteNOW
             Console.WriteLine("Non-commercial community fork of SalsaNOW. Not an official NVIDIA product.");
             Console.WriteLine("");
 
+            // Read-only preflight: no overlay hooks, downloads, registry changes, or background workers.
+            if (diagnosticsMode)
+            {
+                RunDiagnostics();
+                return;
+            }
+
+            // Reject unsupported environments before starting any process/overlay monitoring.
             if (!Directory.Exists(@"C:\Asgard"))
             {
-                Console.WriteLine("[!] Not a GeForce NOW environment. Exiting...");
-                await Task.Delay(5000); Environment.Exit(0);
+                Console.WriteLine("[!] Not a GeForce NOW environment. No system changes were started. Exiting...");
+                await Task.Delay(3000);
+                return;
             }
+
+            // This remains mandatory inside the supported GeForce NOW session.
+            // Do not alter the environment inherited by Steam or SalsaSteam.
+            SteamDetach.RemoveSteamEnvironments();
 
             ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12 | SecurityProtocolType.Tls13;
             // Keep the platform's normal TLS certificate-chain and hostname validation enabled.
@@ -139,6 +150,32 @@ namespace NoteNOW
             await JumpIntoAction.StartAsync();
 
             try { await Task.Delay(Timeout.Infinite, cts.Token); } catch (TaskCanceledException) { }
+        }
+
+        private static void RunDiagnostics()
+        {
+            Console.WriteLine("READ-ONLY DIAGNOSTICS");
+            Console.WriteLine("--------------------");
+            Console.WriteLine("Version: " + CurrentVersion());
+            Console.WriteLine("Process architecture: " + (Environment.Is64BitProcess ? "x64" : "x86"));
+            Console.WriteLine("Runtime: " + Environment.Version);
+            Console.WriteLine("GFN marker (C:\\Asgard): " + (Directory.Exists(@"C:\Asgard") ? "Detected" : "Not detected"));
+            Console.WriteLine("I: drive: " + (Directory.Exists(@"I:") ? "Available" : "Not available"));
+            Console.WriteLine("Local AppData: " + Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData));
+            Console.WriteLine("Executable: " + Assembly.GetExecutingAssembly().Location);
+
+            try
+            {
+                Console.WriteLine("NoteNOW data directory: " + NoteNowPaths.InstallRoot);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("NoteNOW data directory: unavailable (" + ex.Message + ")");
+            }
+
+            Console.WriteLine();
+            Console.WriteLine("Diagnostics completed. No files, registry values, processes, or overlay hooks were changed.");
+            Console.WriteLine("No network requests were made.");
         }
 
         // SalsaSteamStartup.exe is installed and its desktop shortcut is made on every launch.

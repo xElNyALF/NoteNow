@@ -55,6 +55,19 @@ foreach ($file in $sourceFiles) {
     }
 }
 
+$programPath = Join-Path $sourceRoot "Program.cs"
+$program = Get-Content -LiteralPath $programPath -Raw
+$diagnosticsIndex = $program.IndexOf('"--diagnostics"', [StringComparison]::Ordinal)
+$environmentGuardIndex = $program.IndexOf('if (!Directory.Exists(@"C:\Asgard"))', [StringComparison]::Ordinal)
+$overlayStartIndex = $program.IndexOf("SteamDetach.RemoveSteamEnvironments();", [StringComparison]::Ordinal)
+
+if ($diagnosticsIndex -lt 0 -or $environmentGuardIndex -lt 0 -or $overlayStartIndex -lt 0) {
+    $violations.Add("Startup preflight is missing diagnostics or environment-guard code.")
+}
+elseif (-not ($diagnosticsIndex -lt $environmentGuardIndex -and $environmentGuardIndex -lt $overlayStartIndex)) {
+    $violations.Add("Diagnostics and GeForce NOW environment checks must precede Steam overlay monitoring.")
+}
+
 $project = Get-Content -LiteralPath $projectPath -Raw
 if ($project -notmatch '<RootNamespace>NoteNOW</RootNamespace>') {
     $violations.Add("RootNamespace must be NoteNOW.")

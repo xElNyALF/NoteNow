@@ -9,6 +9,7 @@
 - [x] Add Windows GitHub Actions build validation; the first Release build produced `NoteNOW.exe` successfully.
 - [ ] Reproduce the build on the maintainer's workstation.
 - [x] Add NoteNOW-owned install-root resolution and stop requesting the upstream directory manifest.
+- [x] Add read-only `--diagnostics` preflight and verify the GFN marker before starting overlay monitors.
 - [x] Inventory runtime dependencies, downloaded payloads, and external endpoints.
 - [x] Remove the global accept-all TLS certificate callback.
 - [x] Disable automatic crash-log uploads; fatal errors are now shown locally.

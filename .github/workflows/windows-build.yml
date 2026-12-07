@@ -65,6 +65,21 @@ jobs:
           }
           Get-Item -LiteralPath $exe | Select-Object FullName, Length
 
+      - name: Run read-only diagnostics smoke test
+        shell: pwsh
+        run: |
+          $exe = Join-Path $env:GITHUB_WORKSPACE "NoteNOW\\bin\\Release\\NoteNOW.exe"
+          $output = & $exe --diagnostics 2>&1
+          $exitCode = $LASTEXITCODE
+          $text = $output -join [Environment]::NewLine
+          Write-Host $text
+          if ($exitCode -ne 0) {
+            throw "NoteNOW diagnostics exited with code $exitCode."
+          }
+          if ($text -notmatch "READ-ONLY DIAGNOSTICS" -or $text -notmatch "No network requests were made") {
+            throw "NoteNOW read-only diagnostics did not produce the expected output."
+          }
+
       - name: Generate SHA-256 checksum
         if: success() && startsWith(github.ref, 'refs/heads/notenow/')
         shell: pwsh

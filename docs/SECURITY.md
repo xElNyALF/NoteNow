@@ -34,6 +34,10 @@ The inherited application changes registry settings, manages processes, installs
 
 See [EXTERNAL_RESOURCES.md](EXTERNAL_RESOURCES.md) for the initial static endpoint inventory.
 
+## Startup preflight
+
+The `--diagnostics` mode is read-only. The application checks for its GeForce NOW marker before starting the Steam overlay watchers, so launching it outside the supported session does not start those background monitors. CI runs a diagnostics smoke test after building.
+
 ## Automated source checks
 
 The Windows CI workflow runs `scripts/Verify-NoteNowSecurity.ps1` before compilation. It checks for regressions such as accept-all TLS callbacks, automatic paste.rs log uploads, legacy install-root references, the old directory manifest, and uncentralized SalsaNOW endpoint URLs.
