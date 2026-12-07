@@ -2,22 +2,33 @@
 
 NoteNOW is an experimental fork and is **not ready for production use or public binary distribution**.
 
-## Known issue inherited from the current upstream baseline
+## Fixed in Phase 0
 
-The startup code in `SalsaNOW/Program.cs` assigns a process-wide `ServicePointManager.ServerCertificateValidationCallback` that accepts every server certificate. This disables normal TLS certificate validation for .NET networking that uses this callback.
+The inherited startup code previously assigned a process-wide `ServicePointManager.ServerCertificateValidationCallback` that accepted every server certificate. That disabled normal TLS certificate validation for .NET networking using the callback.
 
-### Required remediation
+The callback has been removed from `SalsaNOW/Program.cs` on the `notenow/phase-0` branch. The application now relies on the default .NET / Windows certificate-chain and hostname validation behavior.
 
-- Remove the accept-all certificate callback.
-- Identify every outbound HTTP(S) endpoint and the component that consumes it.
-- Keep normal Windows/.NET certificate-chain and hostname validation enabled.
-- Do not replace certificate validation with a hard-coded allow-all callback.
-- If certificate pinning is ever needed, define a narrowly scoped policy, document rotation, and test failure behavior.
-- Add tests or a controlled diagnostic proving that invalid certificates are rejected.
+This is a source-level correction. A successful build and runtime test rejecting invalid certificates have **not yet been completed**.
+
+## Remaining network and supply-chain review
+
+The code still consumes externally hosted JSON manifests and downloads executable or archive payloads. Before NoteNOW distributes binaries, we must:
+
+- Inventory each outbound endpoint and its owner.
+- Move project-controlled manifests to infrastructure controlled by NoteNOW, without silently relying on SalsaNOW's servers.
+- Require HTTPS and normal certificate validation for every download.
+- Add trusted integrity verification for executable and archive payloads (for example, signed manifests or pinned SHA-256 hashes obtained through a trusted release process).
+- Validate archive contents and extraction destinations.
+- Define safe behavior when manifests are missing, malformed, stale, or unavailable.
+- Avoid sending crash logs to a third-party service without clear user notice and consent.
+
+## System-impact review
+
+The inherited application changes registry settings, manages processes, installs files, and configures Steam / desktop behavior. These operations need documented scopes, backups, explicit error handling, and tested recovery paths.
 
 ## Distribution gate
 
-Do not publish NoteNOW binaries until the inherited networking behavior and other high-impact system changes have been reviewed and tested.
+Do not publish NoteNOW binaries until the TLS fix is built and tested, external downloads are integrity-verified, and high-impact system changes have been reviewed.
 
 ## Reporting
 
