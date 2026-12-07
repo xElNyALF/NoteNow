@@ -10,6 +10,12 @@ The callback has been removed from `SalsaNOW/Program.cs` on the `notenow/phase-0
 
 This is a source-level correction. A successful build and runtime test rejecting invalid certificates have **not yet been completed**.
 
+## Crash-report privacy
+
+The inherited crash handler automatically uploaded the local log history and fatal error details to `paste.rs` without first asking the user. NoteNOW now shows a local fatal-error dialog instead and does not transmit crash logs automatically.
+
+A future support-upload feature must be explicit opt-in, show exactly what will be shared, and allow the user to review the data first.
+
 ## Remaining network and supply-chain review
 
 The code still consumes externally hosted JSON manifests and downloads executable or archive payloads. Before NoteNOW distributes binaries, we must:
