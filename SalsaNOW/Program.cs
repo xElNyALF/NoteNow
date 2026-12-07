@@ -37,9 +37,9 @@ namespace SalsaNOW
             // their environment, or the environment of programs they start, unless it is really, really needed.
             SteamDetach.RemoveSteamEnvironments();
 
-            string salsaNowTitle = "SalsaNOW V" + CurrentVersion() + " - by dpadGuy";
+            string noteNowTitle = "NoteNOW V" + CurrentVersion();
 
-            Console.Title = salsaNowTitle;
+            Console.Title = noteNowTitle;
 
             for (int i = 0; i < args.Length; i++)
             {
@@ -49,8 +49,8 @@ namespace SalsaNOW
                 }
             }
 
-            Console.WriteLine(salsaNowTitle);
-            Console.WriteLine("IF YOU HAVE PAID FOR SALSANOW ACCESS THEN IT MEANS YOU GOT SCAMMED AND SHOULD DEMAND YOUR MONEY BACK IMMEDIATELY.");
+            Console.WriteLine(noteNowTitle);
+            Console.WriteLine("Non-commercial community fork of SalsaNOW. Not an official NVIDIA product.");
             Console.WriteLine("");
 
             if (!Directory.Exists(@"C:\Asgard"))
@@ -102,7 +102,7 @@ namespace SalsaNOW
             // Checked after the recovery prompt so recovery mode stays reachable while SalsaNOW runs.
             if (!TryAcquireSingleInstance())
             {
-                Console.WriteLine("[!] SalsaNOW is already running. Exiting...");
+                Console.WriteLine("[!] NoteNOW is already running. Exiting...");
                 await Task.Delay(3000); Environment.Exit(0);
             }
 
