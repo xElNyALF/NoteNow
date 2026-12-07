@@ -1,8 +1,6 @@
 using System;
 using System.IO;
-using System.Net;
 using System.Windows.Forms;
-using System.Threading;
 
 namespace SalsaNOW
 {
@@ -43,45 +41,26 @@ namespace SalsaNOW
             }
         }
 
-        // Uploads crash logs to paste.rs upon fatal exceptions
-        public static void UploadLogAndShowError(string fatalErrorMessage)
+        // Shows a fatal error without transmitting logs or diagnostic data.
+        public static void ShowFatalError(string fatalErrorMessage)
         {
-            // Ensure the fatal error is written to the console and local log
             Error(fatalErrorMessage);
 
-            var crashThread = new Thread(() =>
-            {
-                string pasteUrl = "Could not be uploaded.";
-                try
-                {
-                    // 1. Construct the crash report payload
-                    string logContent = $"--- SalsaNOW CRASH REPORT ---\nTime: {DateTime.Now:yyyy-MM-dd HH:mm:ss}\nError: {fatalErrorMessage}\n\n";
-                    
-                    if (!string.IsNullOrEmpty(_logFilePath) && File.Exists(_logFilePath))
-                    {
-                        logContent += "--- LOG HISTORY ---\n" + File.ReadAllText(_logFilePath);
-                    }
+            string logLocation = !string.IsNullOrWhiteSpace(_logFilePath) && File.Exists(_logFilePath)
+                ? "Local log: " + _logFilePath
+                : "A local log file was not available.";
 
-                    // 2. Upload to paste.rs
-                    using (var wc = new WebClient())
-                    {
-                        // Adding a User-Agent is necessary to prevent the API from blocking the request as spam
-                        wc.Headers.Add("User-Agent", "SalsaNOW-CrashReporter");
-                        wc.Headers.Add("Content-Type", "text/plain");
-                        pasteUrl = wc.UploadString("https://paste.rs/", "POST", logContent).Trim();
-                    }
-                }
-                catch { }
+            string message =
+                "NoteNOW could not complete startup.\n\n" +
+                "Error:\n" + fatalErrorMessage + "\n\n" +
+                logLocation + "\n\n" +
+                "No crash report was uploaded.";
 
-                // Display the fatal error and the crash log link to the user
-                string msg = $"SalsaNOW just crashed!\n\nError:\n{fatalErrorMessage}\n\nPlease send this Crashlog to the SalsaNOW Devs:\n{pasteUrl}";
-                MessageBox.Show(msg, "SalsaNOW - Fatal Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                
-            });
-            
-            crashThread.SetApartmentState(ApartmentState.STA);
-            crashThread.Start();
-            crashThread.Join(); // Pauses the execution here until the user closes the popup
+            MessageBox.Show(
+                message,
+                "NoteNOW - Fatal Error",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Error);
         }
     }
 }
