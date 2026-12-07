@@ -6,10 +6,11 @@
 - [x] Create the `notenow/phase-0` working branch.
 - [x] Replace the upstream-facing README with NoteNOW project documentation.
 - [ ] Record the exact upstream baseline commit.
-- [ ] Reproduce the original build locally.
+- [x] Add Windows GitHub Actions build validation; the first Release build produced `NoteNOW.exe` successfully.
+- [ ] Reproduce the build on the maintainer's workstation.
 - [ ] Inventory runtime dependencies, downloaded payloads, and external endpoints.
 - [x] Remove the global accept-all TLS certificate callback.
-- [ ] Build and runtime-test TLS rejection behavior.
+- [ ] Build and runtime-test TLS rejection behavior after the most recent Phase 0 source changes.
 - [ ] Complete the remaining network, download-integrity, and system-impact review before distributing builds.
 
 ## Phase 1 — Stabilize the inherited application
