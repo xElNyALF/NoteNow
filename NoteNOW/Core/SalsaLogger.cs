@@ -11,10 +11,10 @@ namespace NoteNOW
         // Initializes the local log file in the global directory
         public static void Initialize(string globalDirectory)
         {
-            _logFilePath = Path.Combine(globalDirectory, "SalsaNOW.log");
+            _logFilePath = Path.Combine(globalDirectory, "NoteNOW.log");
             try
             {
-                File.WriteAllText(_logFilePath, $"--- SalsaNOW Session Log [{DateTime.Now:yyyy-MM-dd HH:mm:ss}] ---\n");
+                File.WriteAllText(_logFilePath, $"--- NoteNOW Session Log [{DateTime.Now:yyyy-MM-dd HH:mm:ss}] ---\n");
             }
             catch { }
         }

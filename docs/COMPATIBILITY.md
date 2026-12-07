@@ -2,17 +2,16 @@
 
 ## Current Phase 0 state
 
-The executable identity is being changed to `NoteNOW.exe`, but the inherited runtime layout has **not** yet been isolated from SalsaNOW.
+The executable, source namespace, project folder, settings paths, and primary install root now use the NoteNOW identity. The application still consumes upstream catalogs and some mutable payloads, so it is not yet operationally independent.
 
-The current source still contains legacy locations and identifiers such as:
+NoteNOW now resolves its own install root through `NoteNowPaths`:
 
-- `I:\Apps\SalsaNOW\SalsaNOWSettings.json`
-- `I:\Apps\SalsaNOW\Waterfox\waterfox.exe`
-- `I:\Apps\SalsaNOW\Zxplorer\TranslucentTB\`
-- `I:\Apps\SalsaNOW\SalsaSteam\steamapps\`
-- Runtime manifests and payloads hosted under `salsanowfiles.work`
+- `I:\Apps\NoteNOW` when the `I:` drive is available.
+- `%LOCALAPPDATA%\NoteNOW` as a local-development fallback.
 
-Some installation paths are also obtained dynamically from a remote directory manifest.
+Settings, Waterfox, TranslucentTB, and the PowerShell directory are resolved beneath that root. The old SalsaNOW directory is not selected automatically and is not copied or deleted.
+
+Some application catalogs and downloadable payloads are still served by the upstream `salsanowfiles.work` infrastructure; see [EXTERNAL_RESOURCES.md](EXTERNAL_RESOURCES.md).
 
 ## Important
 
@@ -24,7 +23,7 @@ The existing single-instance mutex intentionally retains its legacy name during 
 
 Before a NoteNOW build is considered independently installable:
 
-1. Define a NoteNOW-owned data root and a documented migration strategy.
+1. [x] Define a NoteNOW-owned data root. Document and test migration separately.
 2. Decide which existing SalsaNOW files may be imported and how backups are made.
 3. Move settings, logs, app manifests, and install paths to NoteNOW-controlled configuration.
 4. Audit every downloaded executable, archive, and script before enabling installation.

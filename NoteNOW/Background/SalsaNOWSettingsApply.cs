@@ -15,8 +15,8 @@ namespace NoteNOW
 {
     internal static class SalsaNOWSettingsApply
     {
-        private const string ConfigPath = @"I:\Apps\SalsaNOW\SalsaNOWSettings.json";
-        private const string WaterfoxPath = @"I:\Apps\SalsaNOW\Waterfox\waterfox.exe";
+        private static readonly string ConfigPath = NoteNowPaths.SettingsFile;
+        private static readonly string WaterfoxPath = NoteNowPaths.WaterfoxExecutable;
         private static readonly TimeSpan LaunchCooldown = TimeSpan.FromSeconds(3);
 
         private static readonly Regex UrlRegex = new Regex(
@@ -759,9 +759,9 @@ namespace NoteNOW
         private const string DesktopKey = @"Control Panel\Desktop";
         private const string AdvancedKey = @"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced";
         private const string StuckRectsKey = @"Software\Microsoft\Windows\CurrentVersion\Explorer\StuckRects3";
-        private const string TranslucentTbFolder = @"I:\Apps\SalsaNOW\Zxplorer\TranslucentTB";
-        private const string TranslucentTbExe = @"I:\Apps\SalsaNOW\Zxplorer\TranslucentTB\TranslucentTB.exe";
-        private const string TranslucentTbSettings = @"I:\Apps\SalsaNOW\Zxplorer\TranslucentTB\settings.json";
+        private static readonly string TranslucentTbFolder = NoteNowPaths.TranslucentTbDirectory;
+        private static readonly string TranslucentTbExe = NoteNowPaths.TranslucentTbExecutable;
+        private static readonly string TranslucentTbSettings = NoteNowPaths.TranslucentTbSettings;
         private const string TranslucentTbClearSettings =
             "{\r\n" +
             "  \"$schema\": \"https://translucenttb.github.io/settings.schema.json\",\r\n" +

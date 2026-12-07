@@ -5,7 +5,6 @@ using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Diagnostics;
-using Newtonsoft.Json;
 
 namespace NoteNOW
 {
@@ -97,9 +96,8 @@ namespace NoteNOW
             // Clear the prompt line before continuing
             Console.Write("\r" + new string(' ', Console.BufferWidth - 1) + "\r");
 
-            // One SalsaNOW per session. A second one would re-download UsgMethod.exe, steamui.zip and
-            // SalsaSteamStartup.exe while the first one's copies are running, and start Steam a second time.
-            // Checked after the recovery prompt so recovery mode stays reachable while SalsaNOW runs.
+            // Keep the legacy mutex name during migration so NoteNOW and SalsaNOW cannot
+            // accidentally manage the same Steam and desktop session at the same time.
             if (!TryAcquireSingleInstance())
             {
                 Console.WriteLine("[!] NoteNOW is already running. Exiting...");
@@ -168,7 +166,7 @@ namespace NoteNOW
             await SteamManager.ShutdownServerAsync(globalDirectory);
         }
 
-        // Held for the whole run so a second SalsaNOW can tell one is already running.
+        // Held for the whole run; the legacy mutex name also detects an active SalsaNOW process.
         private const string InstanceMutexName = @"Local\SalsaNOW.SingleInstance";
         private static Mutex instanceMutex;
 
@@ -189,28 +187,25 @@ namespace NoteNOW
             }
         }
 
-        static async Task Startup()
+        static Task Startup()
         {
             try
             {
-                using (var wc = new WebClient())
-                {
-                    var dir = JsonConvert.DeserializeObject<System.Collections.Generic.List<SavePath>>(await wc.DownloadStringTaskAsync("https://salsanowfiles.work/jsons/directory.json"))[0];
-                    globalDirectory = dir.directoryCreate;
-                    Directory.CreateDirectory(globalDirectory);
-                    
-                    // Initialize Logger here so it knows the global directory path
-                    SalsaLogger.Initialize(globalDirectory);
-                    SteamDetach.LogDisarmResult();
-                    SalsaLogger.Info($"Main directory created {globalDirectory}");
-                }
+                globalDirectory = NoteNowPaths.InstallRoot;
+                Directory.CreateDirectory(globalDirectory);
+
+                // Initialize local logging after resolving the NoteNOW-owned root.
+                SalsaLogger.Initialize(globalDirectory);
+                SteamDetach.LogDisarmResult();
+                SalsaLogger.Info($"NoteNOW data directory ready: {globalDirectory}");
             }
-            // Upload Crashlogs to paste.rs and show the user a link to forward to the Devs
-            catch (Exception ex) 
-            { 
+            catch (Exception ex)
+            {
                 SalsaLogger.ShowFatalError(ex.Message);
                 Environment.Exit(0);
             }
+
+            return Task.CompletedTask;
         }
     }
 }

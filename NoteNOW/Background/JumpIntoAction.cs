@@ -12,7 +12,7 @@ namespace NoteNOW
     // Do not use StartClean. steam:// must reach SalsaSteam or Steam with its own environment.
     internal static class JumpIntoAction
     {
-        private const string ConfigPath = @"I:\Apps\SalsaNOW\SalsaNOWSettings.json";
+        private static readonly string ConfigPath = NoteNowPaths.SettingsFile;
 
         public static async Task StartAsync()
         {

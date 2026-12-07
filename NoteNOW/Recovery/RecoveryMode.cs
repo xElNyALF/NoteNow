@@ -33,7 +33,7 @@ namespace NoteNOW
             var options = new[]
             {
                 new MenuOption(
-                    "Factory reset (This will remove the entire SalsaNOW folder and perform a fresh installation. Everything else on the I: drive will remain untouched.)",
+                    "Factory reset (This removes only the NoteNOW installation folder.)",
                     FactoryReset),
 
                 new MenuOption(
@@ -104,33 +104,37 @@ namespace NoteNOW
             }
         }
 
-        static async Task FactoryReset()
+        static Task FactoryReset()
         {
             Console.WriteLine("Factory Reset selected.");
 
-            string globalDirectory = "";
-
-            using (var wc = new WebClient())
-            {
-                var dir = JsonConvert.DeserializeObject<System.Collections.Generic.List<SavePath>>(await wc.DownloadStringTaskAsync("https://salsanowfiles.work/jsons/directory.json"))[0];
-                globalDirectory = dir.directoryCreate;
-            }
-
+            string globalDirectory = NoteNowPaths.InstallRoot;
             if (!Directory.Exists(globalDirectory))
             {
-                SalsaLogger.Error($"Global directory '{globalDirectory}' does not exist, make sure you first install SalsaNOW.");
-
+                SalsaLogger.Error($"NoteNOW directory '{globalDirectory}' does not exist.");
                 Thread.Sleep(3000);
-
-                return;
+                return Task.CompletedTask;
             }
 
-            Directory.Delete(globalDirectory, true);
+            try
+            {
+                NoteNowPaths.DeleteInstallDirectory();
+            }
+            catch (Exception ex)
+            {
+                SalsaLogger.Error("Factory reset failed: " + ex.Message);
+                Thread.Sleep(3000);
+                return Task.CompletedTask;
+            }
 
             Console.Clear();
-
-            SteamDetach.StartClean(new ProcessStartInfo { FileName = "cmd.exe", Arguments = "/c start \"\" \"" + Process.GetCurrentProcess().MainModule.FileName + "\"" });
+            SteamDetach.StartClean(new ProcessStartInfo
+            {
+                FileName = "cmd.exe",
+                Arguments = "/c start \"\" \"" + Process.GetCurrentProcess().MainModule.FileName + "\""
+            });
             Environment.Exit(0);
+            return Task.CompletedTask;
         }
 
         static async Task RestoreShortcuts()
@@ -141,24 +145,17 @@ namespace NoteNOW
 
             try
             {
-                string globalDirectory = "";
+                string globalDirectory = NoteNowPaths.InstallRoot;
+
+                if (!Directory.Exists(globalDirectory))
+                {
+                    SalsaLogger.Error($"NoteNOW directory '{globalDirectory}' does not exist.");
+                    Thread.Sleep(3000);
+                    return;
+                }
 
                 using (var wc = new WebClient())
                 {
-                    var dir = JsonConvert.DeserializeObject<List<SavePath>>(
-                        await wc.DownloadStringTaskAsync("https://salsanowfiles.work/jsons/directory.json"))[0];
-
-                    globalDirectory = dir.directoryCreate;
-
-                    if(!Directory.Exists(globalDirectory))
-                    {
-                        SalsaLogger.Error($"Global directory '{globalDirectory}' does not exist, make sure you first install SalsaNOW.");
-
-                        Thread.Sleep(3000);
-
-                        return;
-                    }
-
                     string json = await wc.DownloadStringTaskAsync(jsonUrl);
                     var apps = JsonConvert.DeserializeObject<List<Apps>>(json);
 

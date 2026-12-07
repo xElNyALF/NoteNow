@@ -559,7 +559,7 @@ namespace NoteNOW
                     "Microsoft",
                     "dotnet");
 
-                string powershellRoot = @"I:\Apps\SalsaNOW\SilentApps\PowerShell";
+                string powershellRoot = NoteNowPaths.PowerShellDirectory;
 
                 using (RegistryKey key = Registry.CurrentUser.CreateSubKey("Environment"))
                 {

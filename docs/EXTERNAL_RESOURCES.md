@@ -8,7 +8,7 @@ The following runtime configuration and payloads are currently referenced by the
 
 | Resource | Purpose in inherited code |
 |---|---|
-| `https://salsanowfiles.work/jsons/directory.json` | Selects the application's global data directory during startup and recovery |
+| `https://salsanowfiles.work/jsons/directory.json` | **No longer used by NoteNOW.** The install root is resolved locally by `NoteNowPaths`. |
 | `https://salsanowfiles.work/jsons/appsV2.json` | Main application catalog; individual download URLs come from this manifest |
 | `https://salsanowfiles.work/jsons/silentappsV2.json` | Silent application catalog; individual download URLs come from this manifest |
 | `https://salsanowfiles.work/dev/jsons/ExplorerDesktop.json` | Desktop shell catalog; download URLs come from this manifest |

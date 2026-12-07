@@ -27,18 +27,18 @@
     <UpdateRequired>false</UpdateRequired>
     <MapFileExtensions>true</MapFileExtensions>
     <ApplicationRevision>0</ApplicationRevision>
-    <SalsaDate>$([System.DateTime]::Now.ToString("yy.MM.dd"))</SalsaDate>
+    <NoteNowDate>$([System.DateTime]::Now.ToString("yy.MM.dd"))</NoteNowDate>
     <RevisionFile>$(MSBuildProjectDirectory)\BuildRevision.txt</RevisionFile>
     <LastBuild Condition="Exists('$(RevisionFile)')">$([System.IO.File]::ReadAllText('$(RevisionFile)').Trim())</LastBuild>
     <LastBuild Condition="'$(LastBuild)' == ''">none</LastBuild>
-    <SameDay>$([System.String]::Copy('$(LastBuild)').StartsWith('$(SalsaDate)'))</SameDay>
-    <PrevRev Condition="'$(LastBuild)' == '$(SalsaDate)'">0</PrevRev>
-    <PrevRev Condition="'$(SameDay)' == 'True' and '$(LastBuild)' != '$(SalsaDate)'">$(LastBuild.Substring(9))</PrevRev>
+    <SameDay>$([System.String]::Copy('$(LastBuild)').StartsWith('$(NoteNowDate)'))</SameDay>
+    <PrevRev Condition="'$(LastBuild)' == '$(NoteNowDate)'">0</PrevRev>
+    <PrevRev Condition="'$(SameDay)' == 'True' and '$(LastBuild)' != '$(NoteNowDate)'">$(LastBuild.Substring(9))</PrevRev>
     <NextRev Condition="'$(PrevRev)' != ''">$([MSBuild]::Add($(PrevRev), 1))</NextRev>
     <NextRev Condition="'$(NextRev)' == ''">0</NextRev>
-    <SalsaVersion Condition="'$(NextRev)' == '0'">$(SalsaDate)</SalsaVersion>
-    <SalsaVersion Condition="'$(NextRev)' != '0'">$(SalsaDate).$(NextRev)</SalsaVersion>
-    <ApplicationVersion>$(SalsaDate).$(NextRev)</ApplicationVersion>
+    <NoteNowVersion Condition="'$(NextRev)' == '0'">$(NoteNowDate)</NoteNowVersion>
+    <NoteNowVersion Condition="'$(NextRev)' != '0'">$(NoteNowDate).$(NextRev)</NoteNowVersion>
+    <ApplicationVersion>$(NoteNowDate).$(NextRev)</ApplicationVersion>
     <UseApplicationTrust>false</UseApplicationTrust>
     <PublishWizardCompleted>true</PublishWizardCompleted>
     <BootstrapperEnabled>true</BootstrapperEnabled>
@@ -114,6 +114,7 @@
     <Compile Include="Background\FinalBackgroundTasks.cs" />
     <Compile Include="Background\SalsaNOWSettingsApply.cs" />
     <Compile Include="Core\NativeMethods.cs" />
+    <Compile Include="Core\NoteNowPaths.cs" />
     <Compile Include="Core\SalsaLogger.cs" />
     <Compile Include="Core\SalsaSettings.cs" />
     <Compile Include="InstallTasks\AppInstaller.cs" />
@@ -170,20 +171,20 @@
     <Error Condition="!Exists('..\packages\Costura.Fody.6.2.0\build\Costura.Fody.targets')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\Costura.Fody.6.2.0\build\Costura.Fody.targets'))" />
   </Target>
   <Import Project="..\packages\Costura.Fody.6.2.0\build\Costura.Fody.targets" Condition="Exists('..\packages\Costura.Fody.6.2.0\build\Costura.Fody.targets')" />
-  <Target Name="StampSalsaVersion" BeforeTargets="CoreCompile" Condition="'$(DesignTimeBuild)' != 'true'">
+  <Target Name="StampNoteNowVersion" BeforeTargets="CoreCompile" Condition="'$(DesignTimeBuild)' != 'true'">
     <PropertyGroup>
-      <_SalsaStamp>$(IntermediateOutputPath)SalsaVersion.cs</_SalsaStamp>
+      <_NoteNowStamp>$(IntermediateOutputPath)NoteNowVersion.cs</_NoteNowStamp>
     </PropertyGroup>
     <MakeDir Directories="$(IntermediateOutputPath)" />
     <ItemGroup>
       <_StampLine Include="[assembly: System.Reflection.AssemblyVersion(&quot;$(ApplicationVersion)&quot;)]" />
       <_StampLine Include="[assembly: System.Reflection.AssemblyFileVersion(&quot;$(ApplicationVersion)&quot;)]" />
-      <_StampLine Include="[assembly: System.Reflection.AssemblyInformationalVersion(&quot;$(SalsaVersion)&quot;)]" />
+      <_StampLine Include="[assembly: System.Reflection.AssemblyInformationalVersion(&quot;$(NoteNowVersion)&quot;)]" />
     </ItemGroup>
-    <WriteLinesToFile File="$(_SalsaStamp)" Lines="@(_StampLine)" Overwrite="true" />
-    <WriteLinesToFile File="$(RevisionFile)" Lines="$(SalsaVersion)" Overwrite="true" />
+    <WriteLinesToFile File="$(_NoteNowStamp)" Lines="@(_StampLine)" Overwrite="true" />
+    <WriteLinesToFile File="$(RevisionFile)" Lines="$(NoteNowVersion)" Overwrite="true" />
     <ItemGroup>
-      <Compile Include="$(_SalsaStamp)" />
+      <Compile Include="$(_NoteNowStamp)" />
     </ItemGroup>
   </Target>
 </Project>

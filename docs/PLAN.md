@@ -8,7 +8,8 @@
 - [ ] Record the exact upstream baseline commit.
 - [x] Add Windows GitHub Actions build validation; the first Release build produced `NoteNOW.exe` successfully.
 - [ ] Reproduce the build on the maintainer's workstation.
-- [ ] Inventory runtime dependencies, downloaded payloads, and external endpoints.
+- [x] Add NoteNOW-owned install-root resolution and stop requesting the upstream directory manifest.
+- [x] Inventory runtime dependencies, downloaded payloads, and external endpoints.
 - [x] Remove the global accept-all TLS certificate callback.
 - [x] Disable automatic crash-log uploads; fatal errors are now shown locally.
 - [x] Add an initial inventory of inherited external services and download endpoints.
