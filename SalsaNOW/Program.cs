@@ -60,7 +60,7 @@ namespace SalsaNOW
             }
 
             ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12 | SecurityProtocolType.Tls13;
-            ServicePointManager.ServerCertificateValidationCallback += (sender, cert, chain, errors) => true;
+            // Keep the platform's normal TLS certificate-chain and hostname validation enabled.
             ServicePointManager.DefaultConnectionLimit = 32;
             ServicePointManager.Expect100Continue = false;
             ServicePointManager.UseNagleAlgorithm = false;
