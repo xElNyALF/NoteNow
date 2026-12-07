@@ -13,7 +13,7 @@ using System.Threading.Tasks;
 
 namespace NoteNOW
 {
-    internal static class SalsaNOWSettingsApply
+    internal static class NoteSettingsApply
     {
         private static readonly string ConfigPath = NoteNowPaths.SettingsFile;
         private static readonly string WaterfoxPath = NoteNowPaths.WaterfoxExecutable;
@@ -41,7 +41,7 @@ namespace NoteNOW
             salsaSteam = false;
             if (!File.Exists(ConfigPath))
             {
-                SalsaLogger.Warn(ConfigPath + " not found. Using default settings (64-bit Steam off).");
+                NoteLogger.Warn(ConfigPath + " not found. Using default settings (64-bit Steam off).");
                 return false;
             }
 
@@ -59,7 +59,7 @@ namespace NoteNOW
 
             if (!read)
             {
-                SalsaLogger.Error("Could not read " + ConfigPath + ". Using default settings this launch (64-bit Steam off).");
+                NoteLogger.Error("Could not read " + ConfigPath + ". Using default settings this launch (64-bit Steam off).");
                 return false;
             }
 
@@ -95,7 +95,7 @@ namespace NoteNOW
         {
             WriteDarkTheme();
             WriteAdvanced("TaskbarAl", 0);
-            SalsaLogger.Info("Default dark theme and left taskbar alignment applied.");
+            NoteLogger.Info("Default dark theme and left taskbar alignment applied.");
         }
 
         private static void WriteDarkTheme()
@@ -144,7 +144,7 @@ namespace NoteNOW
             }
             catch (Exception ex)
             {
-                SalsaLogger.Error("Default appearance failed: " + ex.Message);
+                NoteLogger.Error("Default appearance failed: " + ex.Message);
             }
         }
 
@@ -166,7 +166,7 @@ namespace NoteNOW
             }
             catch (Exception ex)
             {
-                SalsaLogger.Error("Taskbar theme refresh failed: " + ex.Message);
+                NoteLogger.Error("Taskbar theme refresh failed: " + ex.Message);
             }
         }
 
@@ -182,7 +182,7 @@ namespace NoteNOW
                         SalsaNowSettingsFile settings;
                         if (writeTime != _appliedConfigWriteTime && TryReadSettings(out settings, out writeTime))
                         {
-                            SalsaLogger.Info("SalsaNOWSettings.json changed. Applying file associations.");
+                            NoteLogger.Info("NoteNOWSettings.json changed. Applying file associations.");
                             ApplyAssociations(settings);
                             _appliedConfigWriteTime = writeTime;
                         }
@@ -223,7 +223,7 @@ namespace NoteNOW
                 if (_lastConfigError != ex.Message)
                 {
                     _lastConfigError = ex.Message;
-                    SalsaLogger.Error("SalsaNOWSettings.json failed: " + ex.Message);
+                    NoteLogger.Error("NoteNOWSettings.json failed: " + ex.Message);
                 }
 
                 return false;
@@ -232,7 +232,7 @@ namespace NoteNOW
 
         private static void ApplyStartupSettings(SalsaNowSettingsFile settings, CancellationToken token)
         {
-            SalsaLogger.Info("Applying SalsaNOWSettings.json.");
+            NoteLogger.Info("Applying NoteNOWSettings.json.");
             ApplyColors(settings);
             ApplyTaskbar(settings);
             bool startTranslucentTb = PrepareTranslucentTb(settings);
@@ -266,7 +266,7 @@ namespace NoteNOW
             }
             catch (Exception ex)
             {
-                SalsaLogger.Error("SalsaNOWSettings.json desktop appearance failed: " + ex.Message);
+                NoteLogger.Error("NoteNOWSettings.json desktop appearance failed: " + ex.Message);
             }
         }
 
@@ -308,11 +308,11 @@ namespace NoteNOW
             {
                 WriteThemeMode(settings);
                 WriteAccentSetting(settings);
-                SalsaLogger.Info("SalsaNOWSettings.json colors applied.");
+                NoteLogger.Info("NoteNOWSettings.json colors applied.");
             }
             catch (Exception ex)
             {
-                SalsaLogger.Error("SalsaNOWSettings.json colors failed: " + ex.Message);
+                NoteLogger.Error("NoteNOWSettings.json colors failed: " + ex.Message);
             }
         }
 
@@ -322,11 +322,11 @@ namespace NoteNOW
             {
                 WriteThemeMode(settings);
                 NotifyTheme();
-                SalsaLogger.Info("SalsaNOWSettings.json light or dark theme refreshed.");
+                NoteLogger.Info("NoteNOWSettings.json light or dark theme refreshed.");
             }
             catch (Exception ex)
             {
-                SalsaLogger.Error("SalsaNOWSettings.json theme refresh failed: " + ex.Message);
+                NoteLogger.Error("NoteNOWSettings.json theme refresh failed: " + ex.Message);
             }
         }
 
@@ -422,11 +422,11 @@ namespace NoteNOW
                     SetAutoHide(settings.TaskbarAutoHide.Value);
 
                 NotifyTraySettings();
-                SalsaLogger.Info("SalsaNOWSettings.json taskbar applied.");
+                NoteLogger.Info("NoteNOWSettings.json taskbar applied.");
             }
             catch (Exception ex)
             {
-                SalsaLogger.Error("SalsaNOWSettings.json taskbar failed: " + ex.Message);
+                NoteLogger.Error("NoteNOWSettings.json taskbar failed: " + ex.Message);
             }
         }
 
@@ -447,7 +447,7 @@ namespace NoteNOW
                 File.WriteAllText(TranslucentTbSettings, TranslucentTbClearSettings);
                 if (!File.Exists(TranslucentTbExe))
                 {
-                    SalsaLogger.Warn("TranslucentTB.exe not found: " + TranslucentTbExe);
+                    NoteLogger.Warn("TranslucentTB.exe not found: " + TranslucentTbExe);
                     return false;
                 }
 
@@ -456,7 +456,7 @@ namespace NoteNOW
             }
             catch (Exception ex)
             {
-                SalsaLogger.Error("SalsaNOWSettings.json TranslucentTB failed: " + ex.Message);
+                NoteLogger.Error("NoteNOWSettings.json TranslucentTB failed: " + ex.Message);
                 return false;
             }
         }
@@ -475,11 +475,11 @@ namespace NoteNOW
                     WorkingDirectory = TranslucentTbFolder,
                     UseShellExecute = true
                 });
-                SalsaLogger.Info("SalsaNOWSettings.json TranslucentTB started.");
+                NoteLogger.Info("NoteNOWSettings.json TranslucentTB started.");
             }
             catch (Exception ex)
             {
-                SalsaLogger.Error("SalsaNOWSettings.json TranslucentTB failed: " + ex.Message);
+                NoteLogger.Error("NoteNOWSettings.json TranslucentTB failed: " + ex.Message);
             }
         }
 
@@ -519,7 +519,7 @@ namespace NoteNOW
             string setUserFta = settings.SetUserFta;
             if (string.IsNullOrWhiteSpace(setUserFta) || !File.Exists(setUserFta))
             {
-                SalsaLogger.Warn("SetUserFTA.exe from SalsaNOWSettings.json was not found. Skipping configured associations.");
+                NoteLogger.Warn("SetUserFTA.exe from NoteNOWSettings.json was not found. Skipping configured associations.");
                 return;
             }
 
@@ -538,7 +538,7 @@ namespace NoteNOW
             }
 
             ApplyUserFta(setUserFta, associations);
-            SalsaLogger.Info("SalsaNOWSettings.json associations applied.");
+            NoteLogger.Info("NoteNOWSettings.json associations applied.");
         }
 
         private static void StartEdgeInterceptor(CancellationToken token)
@@ -629,16 +629,16 @@ namespace NoteNOW
         {
             if (IsUsableBrowser(browserPath))
             {
-                SalsaLogger.Info((changed ? "Default browser changed: " : "Edge interceptor running. Default browser: ") + browserPath);
+                NoteLogger.Info((changed ? "Default browser changed: " : "Edge interceptor running. Default browser: ") + browserPath);
                 return;
             }
 
             if (string.IsNullOrWhiteSpace(browserPath))
-                SalsaLogger.Warn(changed ? "Default browser was cleared. Edge URLs will not be redirected." : "Default browser is not set. Edge URLs will not be redirected.");
+                NoteLogger.Warn(changed ? "Default browser was cleared. Edge URLs will not be redirected." : "Default browser is not set. Edge URLs will not be redirected.");
             else if (browserPath.EndsWith("msedge.exe", StringComparison.OrdinalIgnoreCase))
-                SalsaLogger.Warn("Default browser is Edge. Edge URLs will not be redirected.");
+                NoteLogger.Warn("Default browser is Edge. Edge URLs will not be redirected.");
             else
-                SalsaLogger.Warn("Default browser not found: " + browserPath);
+                NoteLogger.Warn("Default browser not found: " + browserPath);
         }
 
         private static void RedirectEdgeUrls(string browserPath)
@@ -682,7 +682,7 @@ namespace NoteNOW
                     continue;
 
                 RecentLaunches[item.Key] = now;
-                SalsaLogger.Info("Intercepted Edge URL: " + item.Key);
+                NoteLogger.Info("Intercepted Edge URL: " + item.Key);
                 LaunchBrowser(browserPath, item.Key);
             }
         }
@@ -729,11 +729,11 @@ namespace NoteNOW
                     Arguments = "\"" + targetUrl + "\"",
                     UseShellExecute = false
                 });
-                SalsaLogger.Info("Launched default browser with URL.");
+                NoteLogger.Info("Launched default browser with URL.");
             }
             catch (Exception ex)
             {
-                SalsaLogger.Error("Failed to launch default browser: " + ex.Message);
+                NoteLogger.Error("Failed to launch default browser: " + ex.Message);
             }
         }
 
@@ -993,7 +993,7 @@ namespace NoteNOW
         {
             if (!File.Exists(exePath))
             {
-                SalsaLogger.Warn("Skipping file association command, missing: " + exePath);
+                NoteLogger.Warn("Skipping file association command, missing: " + exePath);
                 return;
             }
 
@@ -1046,7 +1046,7 @@ namespace NoteNOW
             }
             catch (Exception ex)
             {
-                SalsaLogger.Warn("SetUserFTA batch failed, applying one at a time: " + ex.Message);
+                NoteLogger.Warn("SetUserFTA batch failed, applying one at a time: " + ex.Message);
                 return false;
             }
             finally
@@ -1078,7 +1078,7 @@ namespace NoteNOW
             }
             catch (Exception ex)
             {
-                SalsaLogger.Error("SetUserFTA " + extension + " failed: " + ex.Message);
+                NoteLogger.Error("SetUserFTA " + extension + " failed: " + ex.Message);
             }
         }
 

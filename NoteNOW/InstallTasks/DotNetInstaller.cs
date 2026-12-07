@@ -20,7 +20,7 @@ namespace NoteNOW
 
         private static async Task RunAsync(CancellationToken token)
         {
-            SalsaLogger.Info("Starting .NET runtime install...");
+            NoteLogger.Info("Starting .NET runtime install...");
 
             try
             {
@@ -34,7 +34,7 @@ namespace NoteNOW
                 var pending = Channels.Where(channel => !IsDotnetVersionInstalled(channel, installDir)).ToArray();
                 if (pending.Length == 0)
                 {
-                    SalsaLogger.Info("All required .NET runtimes are already installed.");
+                    NoteLogger.Info("All required .NET runtimes are already installed.");
                     return;
                 }
 
@@ -45,7 +45,7 @@ namespace NoteNOW
                     string version = await GetLatestRuntimeVersionAsync(channel);
                     if (string.IsNullOrEmpty(version))
                     {
-                        SalsaLogger.Error($"Could not resolve latest .NET {channel} version.");
+                        NoteLogger.Error($"Could not resolve latest .NET {channel} version.");
                         return Array.Empty<RuntimePack>();
                     }
 
@@ -59,18 +59,18 @@ namespace NoteNOW
                 if (packs.Length == 0)
                     return;
 
-                SalsaLogger.Info("Downloading all .NET zips...");
+                NoteLogger.Info("Downloading all .NET zips...");
                 await Task.WhenAll(packs.Select(pack => DownloadPackAsync(pack, token)));
 
                 var broken = packs.Where(pack => !IsIntactZip(pack.ZipPath)).Select(pack => pack.Label).ToArray();
                 if (broken.Length > 0)
                 {
-                    SalsaLogger.Error("Not all .NET zips are intact. Skipping extract: " + string.Join(", ", broken));
+                    NoteLogger.Error("Not all .NET zips are intact. Skipping extract: " + string.Join(", ", broken));
                     CleanupZips(packs);
                     return;
                 }
 
-                SalsaLogger.Info("All .NET zips downloaded and intact. Extracting to " + installDir);
+                NoteLogger.Info("All .NET zips downloaded and intact. Extracting to " + installDir);
 
                 foreach (RuntimePack pack in packs)
                 {
@@ -78,11 +78,11 @@ namespace NoteNOW
                     try
                     {
                         ExtractZipEntries(pack.ZipPath, installDir);
-                        SalsaLogger.Info("Extracted " + pack.Label);
+                        NoteLogger.Info("Extracted " + pack.Label);
                     }
                     catch (Exception ex)
                     {
-                        SalsaLogger.Error("Failed to extract " + pack.Label + ": " + ex.Message);
+                        NoteLogger.Error("Failed to extract " + pack.Label + ": " + ex.Message);
                     }
                 }
 
@@ -90,14 +90,14 @@ namespace NoteNOW
 
                 var failed = Channels.Where(channel => !IsDotnetVersionInstalled(channel, installDir)).ToArray();
                 if (failed.Length == 0)
-                    SalsaLogger.Info("Successfully installed all .NET runtimes.");
+                    NoteLogger.Info("Successfully installed all .NET runtimes.");
                 else
-                    SalsaLogger.Error("DotNet install finished with missing runtimes: " + string.Join(", ", failed));
+                    NoteLogger.Error("DotNet install finished with missing runtimes: " + string.Join(", ", failed));
             }
             catch (OperationCanceledException) { }
             catch (Exception ex)
             {
-                SalsaLogger.Error("DotNet install failed: " + ex.Message);
+                NoteLogger.Error("DotNet install failed: " + ex.Message);
             }
         }
 
@@ -148,12 +148,12 @@ namespace NoteNOW
         {
             try
             {
-                SalsaLogger.Info("Downloading " + pack.Label + "...");
+                NoteLogger.Info("Downloading " + pack.Label + "...");
                 pack.ZipPath = await DownloadFileAsync(pack.Urls, token);
             }
             catch (Exception ex)
             {
-                SalsaLogger.Error("Download failed for " + pack.Label + ": " + ex.Message);
+                NoteLogger.Error("Download failed for " + pack.Label + ": " + ex.Message);
             }
         }
 
@@ -226,7 +226,7 @@ namespace NoteNOW
                     }
                     catch (Exception ex)
                     {
-                        SalsaLogger.Warn("Skipped zip entry " + entry.FullName + ": " + ex.Message);
+                        NoteLogger.Warn("Skipped zip entry " + entry.FullName + ": " + ex.Message);
                     }
                 }
             }

@@ -35,7 +35,7 @@ namespace NoteNOW
                         var customApps = JsonConvert.DeserializeObject<List<Apps>>(System.IO.File.ReadAllText(customAppsJsonPath));
                         if (customApps != null) apps.AddRange(customApps);
                     }
-                    catch (Exception ex) { SalsaLogger.Error($"Custom JSON Error: {ex.Message}"); }
+                    catch (Exception ex) { NoteLogger.Error($"Custom JSON Error: {ex.Message}"); }
                 }
 
                 // SalsaSteamStartup.exe is installed by SalsaSteamLauncher on every launch, and started only when
@@ -63,7 +63,7 @@ namespace NoteNOW
 
                         if (isExe)
                         {
-                            SalsaLogger.Info("Downloading " + app.name);
+                            NoteLogger.Info("Downloading " + app.name);
                             await DownloadAndSwapAsync(webClient, app.name, app.url, appExePath);
                             EnsureDesktopShortcut(app.name, globalDirectory, desktopPath, appExePath, globalDirectory);
                             if (app.run == "true") SteamDetach.StartClean(new ProcessStartInfo { FileName = appExePath });
@@ -81,9 +81,9 @@ namespace NoteNOW
                         if (!alreadyExists || hasNewerVersion)
                         {
                             if (alreadyExists && hasNewerVersion)
-                                SalsaLogger.Info($"Updating {app.name} to {versionKey}");
+                                NoteLogger.Info($"Updating {app.name} to {versionKey}");
                             else
-                                SalsaLogger.Info("Installing " + app.name);
+                                NoteLogger.Info("Installing " + app.name);
 
                             if (alreadyExists)
                                 SafeDeleteDirectory(appDir);
@@ -99,7 +99,7 @@ namespace NoteNOW
                         }
                         else
                         {
-                            SalsaLogger.Info($"{app.name} already exists. Skipping download and respecting user desktop layout.");
+                            NoteLogger.Info($"{app.name} already exists. Skipping download and respecting user desktop layout.");
                             EnsureDesktopShortcut(app.name, globalDirectory, desktopPath, appZipExe, Path.GetDirectoryName(appZipExe));
                             if (app.run == "true") SteamDetach.StartClean(new ProcessStartInfo { FileName = appZipExe });
                         }
@@ -107,13 +107,13 @@ namespace NoteNOW
                     }
                     catch (Exception ex)
                     {
-                        SalsaLogger.Error($"{app.name} install failed ({app.url}): {DescribeError(ex)}");
+                        NoteLogger.Error($"{app.name} install failed ({app.url}): {DescribeError(ex)}");
                     }
                 })).ToList();
 
                 await Task.WhenAll(tasks);
             }
-            catch (Exception ex) { SalsaLogger.Error($"Apps list ({jsonUrl}) failed: {DescribeError(ex)}"); }
+            catch (Exception ex) { NoteLogger.Error($"Apps list ({jsonUrl}) failed: {DescribeError(ex)}"); }
             finally
             {
                 // Apps list failed or has no SalsaSteam entry: don't keep SalsaSteamLauncher waiting.
@@ -156,7 +156,7 @@ namespace NoteNOW
                     if (!System.IO.File.Exists(exePath))
                         throw;
 
-                    SalsaLogger.Warn($"{name} is in use, kept the current {Path.GetFileName(exePath)}. It updates next launch. ({ex.Message})");
+                    NoteLogger.Warn($"{name} is in use, kept the current {Path.GetFileName(exePath)}. It updates next launch. ({ex.Message})");
                     return false;
                 }
             }
@@ -244,9 +244,9 @@ namespace NoteNOW
                         }
 
                         if (alreadyExists && hasNewerVersion)
-                            SalsaLogger.Info($"Updating silent app {app.name} to {versionKey}");
+                            NoteLogger.Info($"Updating silent app {app.name} to {versionKey}");
                         else if (!alreadyExists)
-                            SalsaLogger.Info("Installing silent app " + app.name);
+                            NoteLogger.Info("Installing silent app " + app.name);
 
                         if (isArchive)
                         {
@@ -276,7 +276,7 @@ namespace NoteNOW
 
                 await Task.WhenAll(tasks);
             }
-            catch (Exception ex) { SalsaLogger.Error(ex.ToString()); }
+            catch (Exception ex) { NoteLogger.Error(ex.ToString()); }
         }
 
         private static string GetVersionKey(string version)
@@ -369,7 +369,7 @@ namespace NoteNOW
 
                 System.IO.File.WriteAllText(versionMarkerFile, remoteFileName);
             }
-            catch (Exception ex) { SalsaLogger.Error($"Failed to write version marker: {ex.Message}"); }
+            catch (Exception ex) { NoteLogger.Error($"Failed to write version marker: {ex.Message}"); }
         }
 
         private static void SafeDeleteDirectory(string path, int retries = 3)
@@ -405,7 +405,7 @@ namespace NoteNOW
                     return;
 
                 CreateShortcut(name, desktopPath, target, workDir, false);
-                SalsaLogger.Info($"{name} shortcut pointed somewhere else. Recreated it.");
+                NoteLogger.Info($"{name} shortcut pointed somewhere else. Recreated it.");
                 return;
             }
 
@@ -413,7 +413,7 @@ namespace NoteNOW
                 return;
 
             CreateShortcut(name, desktopPath, target, workDir, false);
-            SalsaLogger.Info($"{name} shortcut created.");
+            NoteLogger.Info($"{name} shortcut created.");
         }
 
         private static bool ShortcutPointsTo(string lnkPath, string target, string[] acceptedTargets)
@@ -500,7 +500,7 @@ namespace NoteNOW
                     lnk.IconLocation = iconLocation;
                 lnk.Save();
             }
-            catch (Exception ex) { SalsaLogger.Error($"Shortcut creation failed for {name}: {ex.Message}"); }
+            catch (Exception ex) { NoteLogger.Error($"Shortcut creation failed for {name}: {ex.Message}"); }
         }
     }
 }

@@ -42,7 +42,7 @@ namespace NoteNOW
 
                     try
                     {
-                        SalsaLogger.Info("Restoring registry: " + entry.Key);
+                        NoteLogger.Info("Restoring registry: " + entry.Key);
 
                         using (Process process = SteamDetach.StartClean(new ProcessStartInfo
                         {
@@ -58,11 +58,11 @@ namespace NoteNOW
                     }
                     catch (Exception ex)
                     {
-                        SalsaLogger.Error("Failed to restore " + entry.Key + ": " + ex.Message);
+                        NoteLogger.Error("Failed to restore " + entry.Key + ": " + ex.Message);
                     }
                 }
 
-                SalsaLogger.Info("Initial registry restore complete.");
+                NoteLogger.Info("Initial registry restore complete.");
 
                 // Backup loop
                 while (!token.IsCancellationRequested)
@@ -89,7 +89,7 @@ namespace NoteNOW
                             }
                             catch (Exception ex)
                             {
-                                SalsaLogger.Error("Failed to back up " + entry.Key + ": " + ex.Message);
+                                NoteLogger.Error("Failed to back up " + entry.Key + ": " + ex.Message);
                             }
                         }
 
@@ -103,7 +103,7 @@ namespace NoteNOW
                     }
                     catch (Exception ex)
                     {
-                        SalsaLogger.Error("Registry backup loop failed: " + ex.Message);
+                        NoteLogger.Error("Registry backup loop failed: " + ex.Message);
 
                         await Task.Delay(TimeSpan.FromSeconds(5), token);
                     }
@@ -159,7 +159,7 @@ namespace NoteNOW
         {
             try
             {
-                SalsaLogger.Info("Setting up Cloud Save directory junctions...");
+                NoteLogger.Info("Setting up Cloud Save directory junctions...");
                 string json;
                 using (var wc = new WebClient()) json = await wc.DownloadStringTaskAsync("https://salsanowfiles.work/jsons/GameSavesPaths.json");
                 var savePaths = JsonConvert.DeserializeObject<GamesSavePaths>(json);
@@ -183,9 +183,9 @@ namespace NoteNOW
 
                     if (dir.Contains(@"C:\Users\Public\Documents")) await HandlePublicDocs(dir, crafted);
                 }
-                SalsaLogger.Info("Cloud Save junctions successfully created.");
+                NoteLogger.Info("Cloud Save junctions successfully created.");
             }
-            catch (Exception ex) { SalsaLogger.Error($"Game Saves Setup Error: {ex.Message}"); }
+            catch (Exception ex) { NoteLogger.Error($"Game Saves Setup Error: {ex.Message}"); }
         }
 
         private static async Task HandlePublicDocs(string dir, string crafted)
@@ -256,11 +256,11 @@ namespace NoteNOW
                     if (!File.Exists(target))
                         File.Copy(file, target);
                 }
-                SalsaLogger.Info("Persisted existing Steam steam\\games folder contents.");
+                NoteLogger.Info("Persisted existing Steam steam\\games folder contents.");
             }
             catch (Exception ex)
             {
-                SalsaLogger.Error("Failed to persist Steam steam\\games contents: " + ex.Message);
+                NoteLogger.Error("Failed to persist Steam steam\\games contents: " + ex.Message);
             }
         }
 

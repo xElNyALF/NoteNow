@@ -29,10 +29,10 @@ namespace NoteNOW
                 if (command != null && command.IndexOf("SalsaSteam", StringComparison.OrdinalIgnoreCase) >= 0)
                 {
                     Registry.CurrentUser.DeleteSubKeyTree(@"Software\Classes\steam", false);
-                    SalsaLogger.Steam("steam:// protocol restored to the original Steam.");
+                    NoteLogger.Steam("steam:// protocol restored to the original Steam.");
                 }
             }
-            catch (Exception ex) { SalsaLogger.Error($"steam:// protocol restore error: {ex.Message}"); }
+            catch (Exception ex) { NoteLogger.Error($"steam:// protocol restore error: {ex.Message}"); }
 
             try
             {
@@ -43,11 +43,11 @@ namespace NoteNOW
                     {
                         valve.SetValue("SteamExe", (SystemSteamDir + @"\steam.exe").Replace('\\', '/').ToLowerInvariant());
                         valve.SetValue("SteamPath", SystemSteamDir.Replace('\\', '/').ToLowerInvariant());
-                        SalsaLogger.Steam("Valve\\Steam SteamExe/SteamPath restored to the original Steam.");
+                        NoteLogger.Steam("Valve\\Steam SteamExe/SteamPath restored to the original Steam.");
                     }
                 }
             }
-            catch (Exception ex) { SalsaLogger.Error($"Valve\\Steam registry restore error: {ex.Message}"); }
+            catch (Exception ex) { NoteLogger.Error($"Valve\\Steam registry restore error: {ex.Message}"); }
         }
     }
 }

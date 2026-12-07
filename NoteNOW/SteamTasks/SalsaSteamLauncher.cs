@@ -47,13 +47,13 @@ namespace NoteNOW
             {
                 Apps entry = await WaitForEntryAsync();
                 if (entry == null)
-                    SalsaLogger.Warn("SalsaSteamStartup is not in the apps list (or the list failed). Using the copy on disk.");
+                    NoteLogger.Warn("SalsaSteamStartup is not in the apps list (or the list failed). Using the copy on disk.");
                 else
                     await UpdateIfNeededAsync(entry, globalDirectory, exe);
 
                 if (!File.Exists(exe))
                 {
-                    SalsaLogger.Error("SalsaSteamStartup is missing and could not be downloaded: " + exe);
+                    NoteLogger.Error("SalsaSteamStartup is missing and could not be downloaded: " + exe);
                     return;
                 }
 
@@ -63,7 +63,7 @@ namespace NoteNOW
             }
             catch (Exception ex)
             {
-                SalsaLogger.Error("SalsaSteamStartup install failed: " + AppInstaller.DescribeError(ex));
+                NoteLogger.Error("SalsaSteamStartup install failed: " + AppInstaller.DescribeError(ex));
             }
         }
 
@@ -80,26 +80,26 @@ namespace NoteNOW
 
                 if (IsRunning())
                 {
-                    SalsaLogger.Steam("64-bit Steam enabled. SalsaSteamStartup is already running, leaving it alone.");
+                    NoteLogger.Steam("64-bit Steam enabled. SalsaSteamStartup is already running, leaving it alone.");
                     return;
                 }
 
                 // Its own console. SalsaNOW does not inherit the handles and does not read the output.
 
-                if (SalsaSettings.SteamSilentLaunch)
+                if (NoteSettings.SteamSilentLaunch)
                 {
                     StartInNewConsole(exe, globalDirectory, "true");
-                    SalsaLogger.Steam("64-bit Steam enabled. Started " + exe + " silently.");
+                    NoteLogger.Steam("64-bit Steam enabled. Started " + exe + " silently.");
                 }
                 else
                 {
                     StartInNewConsole(exe, globalDirectory, "false");
-                    SalsaLogger.Steam("64-bit Steam enabled. Started " + exe + " in a new window.");
+                    NoteLogger.Steam("64-bit Steam enabled. Started " + exe + " in a new window.");
                 }
             }
             catch (Exception ex)
             {
-                SalsaLogger.Error("SalsaSteamStartup failed to start: " + AppInstaller.DescribeError(ex));
+                NoteLogger.Error("SalsaSteamStartup failed to start: " + AppInstaller.DescribeError(ex));
             }
             finally
             {
@@ -110,7 +110,7 @@ namespace NoteNOW
                 if (File.Exists(batch))
                 {
                     try { SteamDetach.StartClean(new ProcessStartInfo { FileName = "cmd.exe", Arguments = "/c \"" + batch + "\"" }); }
-                    catch (Exception ex) { SalsaLogger.Error("StartupBatch.bat failed to start: " + ex.Message); }
+                    catch (Exception ex) { NoteLogger.Error("StartupBatch.bat failed to start: " + ex.Message); }
                 }
             }
         }
@@ -121,7 +121,7 @@ namespace NoteNOW
             if (await Task.WhenAny(entry, Task.Delay(EntryTimeout)) == entry)
                 return entry.Result;
 
-            SalsaLogger.Warn("The apps list is taking long. Installing SalsaSteamStartup without checking for an update.");
+            NoteLogger.Warn("The apps list is taking long. Installing SalsaSteamStartup without checking for an update.");
             return null;
         }
 
@@ -134,17 +134,17 @@ namespace NoteNOW
             string reason = DownloadReason(exe, local, remote);
             if (reason == null)
             {
-                SalsaLogger.Steam($"SalsaSteamStartup {local} is up to date.");
+                NoteLogger.Steam($"SalsaSteamStartup {local} is up to date.");
                 return;
             }
 
             if (string.IsNullOrWhiteSpace(entry.url))
             {
-                SalsaLogger.Error("SalsaSteamStartup has no url in the apps list.");
+                NoteLogger.Error("SalsaSteamStartup has no url in the apps list.");
                 return;
             }
 
-            SalsaLogger.Steam($"Downloading SalsaSteamStartup {remote} ({reason}).");
+            NoteLogger.Steam($"Downloading SalsaSteamStartup {remote} ({reason}).");
             try
             {
                 using (var client = new WebClient())
@@ -157,15 +157,15 @@ namespace NoteNOW
                 }
 
                 WriteMarker(markerPath, remote);
-                SalsaLogger.Steam($"SalsaSteamStartup {remote} installed.");
+                NoteLogger.Steam($"SalsaSteamStartup {remote} installed.");
             }
             catch (Exception ex)
             {
                 string error = AppInstaller.DescribeError(ex);
                 if (File.Exists(exe))
-                    SalsaLogger.Warn($"SalsaSteamStartup update failed ({entry.url}): {error}. Using the copy on disk.");
+                    NoteLogger.Warn($"SalsaSteamStartup update failed ({entry.url}): {error}. Using the copy on disk.");
                 else
-                    SalsaLogger.Error($"SalsaSteamStartup download failed ({entry.url}): {error}");
+                    NoteLogger.Error($"SalsaSteamStartup download failed ({entry.url}): {error}");
             }
         }
 
@@ -327,7 +327,7 @@ namespace NoteNOW
         private static void WriteMarker(string path, string version)
         {
             try { File.WriteAllText(path, version); }
-            catch (Exception ex) { SalsaLogger.Error($"Could not write {path}: {ex.Message}"); }
+            catch (Exception ex) { NoteLogger.Error($"Could not write {path}: {ex.Message}"); }
         }
     }
 }

@@ -115,9 +115,9 @@ namespace NoteNOW
                 ResultLogged = true;
                 string whitelist = DescribeWhitelist();
                 if (HooksRemoved > 0)
-                    SalsaLogger.Steam("Steam overlay will not load into programs SalsaNOW starts. Whitelist: " + whitelist + ".");
+                    NoteLogger.Steam("Steam overlay will not load into programs SalsaNOW starts. Whitelist: " + whitelist + ".");
                 else
-                    SalsaLogger.Warn("Steam overlay is loaded, but its process hooks were not found. Whitelist: " + whitelist + ".");
+                    NoteLogger.Warn("Steam overlay is loaded, but its process hooks were not found. Whitelist: " + whitelist + ".");
             }
         }
 
@@ -153,7 +153,7 @@ namespace NoteNOW
                 }
                 catch (Exception ex)
                 {
-                    SalsaLogger.Error("Steam overlay whitelist check failed: " + ex.Message);
+                    NoteLogger.Error("Steam overlay whitelist check failed: " + ex.Message);
                 }
 
                 Thread.Sleep(500);
@@ -196,7 +196,7 @@ namespace NoteNOW
                     if (!WhitelistFallbackLogged)
                     {
                         WhitelistFallbackLogged = true;
-                        SalsaLogger.Warn("Steam overlay whitelist was empty or not a list. Keeping " + DescribeWhitelist() + ".");
+                        NoteLogger.Warn("Steam overlay whitelist was empty or not a list. Keeping " + DescribeWhitelist() + ".");
                     }
                     return;
                 }
@@ -209,7 +209,7 @@ namespace NoteNOW
                 if (!WhitelistFallbackLogged)
                 {
                     WhitelistFallbackLogged = true;
-                    SalsaLogger.Warn("Steam overlay whitelist could not be read. Keeping " + DescribeWhitelist() + ". " + ex.Message);
+                    NoteLogger.Warn("Steam overlay whitelist could not be read. Keeping " + DescribeWhitelist() + ". " + ex.Message);
                 }
             }
         }
@@ -229,7 +229,7 @@ namespace NoteNOW
             }
 
             if (announce)
-                SalsaLogger.Steam("Steam overlay whitelist: " + (parsed.Length == 0 ? "none" : string.Join(", ", parsed)) + ".");
+                NoteLogger.Steam("Steam overlay whitelist: " + (parsed.Length == 0 ? "none" : string.Join(", ", parsed)) + ".");
         }
 
         // Null means "keep the list we already have". An array, including an empty one, is the new list.
@@ -342,11 +342,11 @@ namespace NoteNOW
                     if (LoadOverlay(pid))
                     {
                         OverlayLoaded.Add(pid);
-                        SalsaLogger.Steam("Loaded the Steam overlay into " + exeName + ".");
+                        NoteLogger.Steam("Loaded the Steam overlay into " + exeName + ".");
                     }
                     else if (OverlayLoadFailed.Add(pid))
                     {
-                        SalsaLogger.Warn("Could not load the Steam overlay into " + exeName + ".");
+                        NoteLogger.Warn("Could not load the Steam overlay into " + exeName + ".");
                     }
                 }
             }
@@ -405,7 +405,7 @@ namespace NoteNOW
 
                     HooksDisarmed.Add(pid);
                     if (removed > 0)
-                        SalsaLogger.Steam("Steam overlay in " + processName + " will not attach to new processes.");
+                        NoteLogger.Steam("Steam overlay in " + processName + " will not attach to new processes.");
                 }
             }
             finally

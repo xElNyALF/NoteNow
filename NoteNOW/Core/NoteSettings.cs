@@ -2,7 +2,7 @@ using System;
 
 namespace NoteNOW
 {
-    internal static class SalsaSettings
+    internal static class NoteSettings
     {
         public static bool SkipSeelenUiExecution { get; private set; }
         public static bool BingWallpaperEnabled { get; private set; }
@@ -16,7 +16,7 @@ namespace NoteNOW
             bool bingWallpaper;
             bool steamInput;
             bool salsaSteam;
-            if (!SalsaNOWSettingsApply.TryReadHostFlags(out steamSilent, out bingWallpaper, out steamInput, out salsaSteam))
+            if (!NoteSettingsApply.TryReadHostFlags(out steamSilent, out bingWallpaper, out steamInput, out salsaSteam))
                 return;
 
             SteamSilentLaunch = steamSilent;
@@ -26,16 +26,16 @@ namespace NoteNOW
 
             // Always say which Steam this launch uses, so a log shows whether the toggle was read.
             if (salsaSteam)
-                SalsaLogger.Info("64-bit Steam (SalsaSteam) enabled from SalsaNOWSettings.json.");
+                NoteLogger.Info("64-bit Steam (SalsaSteam) enabled from NoteNOWSettings.json.");
             else
-                SalsaLogger.Info("64-bit Steam (SalsaSteam) is off in SalsaNOWSettings.json (salsaSteam missing or false). Using the original Steam.");
+                NoteLogger.Info("64-bit Steam (SalsaSteam) is off in NoteNOWSettings.json (salsaSteam missing or false). Using the original Steam.");
 
             if (steamSilent)
-                SalsaLogger.Info("Steam silent launch enabled from SalsaNOWSettings.json.");
+                NoteLogger.Info("Steam silent launch enabled from NoteNOWSettings.json.");
             if (steamInput)
-                SalsaLogger.Info("Steam Input left enabled from SalsaNOWSettings.json.");
+                NoteLogger.Info("Steam Input left enabled from NoteNOWSettings.json.");
             if (bingWallpaper)
-                SalsaLogger.Info("Bing wallpaper of the day enabled from SalsaNOWSettings.json.");
+                NoteLogger.Info("Bing wallpaper of the day enabled from NoteNOWSettings.json.");
         }
     }
 }

@@ -35,7 +35,7 @@ namespace NoteNOW
             }
             catch (Exception ex)
             {
-                SalsaLogger.Error("Jump into action failed: " + ex.Message);
+                NoteLogger.Error("Jump into action failed: " + ex.Message);
             }
         }
 
@@ -51,7 +51,7 @@ namespace NoteNOW
 
             if (run.Length == 0)
             {
-                SalsaLogger.Warn("Jump into action is on, but no Steam game is selected.");
+                NoteLogger.Warn("Jump into action is on, but no Steam game is selected.");
                 return;
             }
 
@@ -62,7 +62,7 @@ namespace NoteNOW
         {
             if (string.IsNullOrWhiteSpace(path) || !File.Exists(path))
             {
-                SalsaLogger.Warn(string.IsNullOrWhiteSpace(path)
+                NoteLogger.Warn(string.IsNullOrWhiteSpace(path)
                     ? "Jump into action is on, but no program is selected."
                     : "Jump into action program was not found: " + path);
                 return;
@@ -91,7 +91,7 @@ namespace NoteNOW
             }
 
             Process.Start(start);
-            SalsaLogger.Info("Jump into action started " + path + ".");
+            NoteLogger.Info("Jump into action started " + path + ".");
         }
 
         // SalsaSteam needs longer before it accepts steam://. Normal Steam only needs a short pause.
@@ -99,17 +99,17 @@ namespace NoteNOW
         {
             if (SalsaSteamIsPresent())
             {
-                SalsaLogger.Info("SalsaSteam is present. Waiting 5 seconds before " + target + ".");
+                NoteLogger.Info("SalsaSteam is present. Waiting 5 seconds before " + target + ".");
                 await Task.Delay(TimeSpan.FromSeconds(5));
             }
             else if (NormalSteamIsPresent())
             {
-                SalsaLogger.Info("Steam is present. Waiting 2 seconds before " + target + ".");
+                NoteLogger.Info("Steam is present. Waiting 2 seconds before " + target + ".");
                 await Task.Delay(TimeSpan.FromSeconds(2));
             }
             else
             {
-                SalsaLogger.Warn("Steam was not found. Starting " + target + " anyway.");
+                NoteLogger.Warn("Steam was not found. Starting " + target + " anyway.");
             }
 
             Process.Start(new ProcessStartInfo
@@ -117,7 +117,7 @@ namespace NoteNOW
                 FileName = target,
                 UseShellExecute = true
             });
-            SalsaLogger.Info("Jump into action started " + target + ".");
+            NoteLogger.Info("Jump into action started " + target + ".");
         }
 
         private static bool TargetsSteamProtocol(string path)

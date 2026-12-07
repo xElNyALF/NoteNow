@@ -40,7 +40,7 @@ namespace NoteNOW
                                 if (!proc.HasExited) 
                                 {
                                     proc.Kill(); 
-                                    SalsaLogger.Warn($"Terminated blocked process: {proc.ProcessName}");
+                                    NoteLogger.Warn($"Terminated blocked process: {proc.ProcessName}");
                                     eacTerminated = true;
                                 }
                             } 
@@ -82,9 +82,9 @@ namespace NoteNOW
                 RenameSavedShortcutsToBak(backupDir);
                 RestoreBakShortcuts(shortcutsDir, desktopPath);
                 NormalizeDesktopShortcuts(desktopPath);
-                SalsaLogger.Info("Initial Desktop shortcut sync completed.");
+                NoteLogger.Info("Initial Desktop shortcut sync completed.");
             }
-            catch (Exception ex) { SalsaLogger.Error($"Initial shortcut sync failed: {ex.Message}"); }
+            catch (Exception ex) { NoteLogger.Error($"Initial shortcut sync failed: {ex.Message}"); }
 
             try
             {
@@ -99,7 +99,7 @@ namespace NoteNOW
                     }
                     catch (Exception ex)
                     {
-                        SalsaLogger.Error("Shortcut sync failed: " + ex.Message);
+                        NoteLogger.Error("Shortcut sync failed: " + ex.Message);
                     }
                 }
             }
@@ -230,7 +230,7 @@ namespace NoteNOW
                 }
                 catch (Exception ex)
                 {
-                    SalsaLogger.Error("Shortcut copy failed for " + Path.GetFileName(file) + ": " + ex.Message);
+                    NoteLogger.Error("Shortcut copy failed for " + Path.GetFileName(file) + ": " + ex.Message);
                 }
             }
         }
@@ -275,7 +275,7 @@ namespace NoteNOW
                             if (saved != null)
                             {
                                 PlaceLiveShortcut(desktopPath, name, saved);
-                                SalsaLogger.Info("Restored shortcut: " + name);
+                                NoteLogger.Info("Restored shortcut: " + name);
                             }
                             continue;
                         }
@@ -283,7 +283,7 @@ namespace NoteNOW
                         if (!SameShortcutFile(bak, bytes))
                         {
                             WriteShortcutFile(bak, bytes);
-                            SalsaLogger.Info("Saved modified shortcut: " + name + ".bak");
+                            NoteLogger.Info("Saved modified shortcut: " + name + ".bak");
                         }
 
                         string startMenu = Path.Combine(startMenuPath, name);
@@ -318,7 +318,7 @@ namespace NoteNOW
                 else
                 {
                     File.Move(bak, backupBak);
-                    SalsaLogger.Info("Moved deleted shortcut to long-term backup: " + name + ".bak");
+                    NoteLogger.Info("Moved deleted shortcut to long-term backup: " + name + ".bak");
                 }
             }
         }
@@ -426,7 +426,7 @@ namespace NoteNOW
             }
             catch (Exception ex)
             {
-                SalsaLogger.Error("Shortcut copy failed for " + Path.GetFileName(dest) + ": " + ex.Message);
+                NoteLogger.Error("Shortcut copy failed for " + Path.GetFileName(dest) + ": " + ex.Message);
             }
         }
 
@@ -442,7 +442,7 @@ namespace NoteNOW
                     if (windowPtr != IntPtr.Zero)
                     {
                         NativeMethods.SendMessage(windowPtr, NativeMethods.WM_CLOSE, IntPtr.Zero, IntPtr.Zero);
-                        SalsaLogger.Info("CustomExplorer has been closed.");
+                        NoteLogger.Info("CustomExplorer has been closed.");
                     }
                 }
             }
@@ -499,7 +499,7 @@ namespace NoteNOW
             }
             catch (Exception ex)
             {
-                SalsaLogger.Error($"Brick prevention task failed: {ex.Message}, MAKE SURE YOU DO NOT USE THE STEAM LAUNCH OPTIONS");
+                NoteLogger.Error($"Brick prevention task failed: {ex.Message}, MAKE SURE YOU DO NOT USE THE STEAM LAUNCH OPTIONS");
                 return Task.CompletedTask;
             }
         }
@@ -528,7 +528,7 @@ namespace NoteNOW
                                 NativeMethods.GetConsoleWindow(),
                                 NativeMethods.SW_SHOW);
 
-                            SalsaLogger.Error("STEAM LAUNCH OPTIONS DETECTED. Session terminated.");
+                            NoteLogger.Error("STEAM LAUNCH OPTIONS DETECTED. Session terminated.");
 
                             foreach (var p in Process.GetProcessesByName("steam"))
                                 p.Kill();
@@ -552,7 +552,7 @@ namespace NoteNOW
         {
             try
             {
-                SalsaLogger.Info("Setting up environment variables...");
+                NoteLogger.Info("Setting up environment variables...");
 
                 string dotnetRoot = Path.Combine(
                     Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
@@ -565,7 +565,7 @@ namespace NoteNOW
                 {
                     if (key == null)
                     {
-                        SalsaLogger.Error("Could not open HKCU\\Environment.");
+                        NoteLogger.Error("Could not open HKCU\\Environment.");
                         return;
                     }
 
@@ -580,7 +580,7 @@ namespace NoteNOW
                     key.Flush();
                 }
 
-                SalsaLogger.Info("Registry updated.");
+                NoteLogger.Info("Registry updated.");
 
                 Environment.SetEnvironmentVariable("DOTNET_ROOT", dotnetRoot);
                 Environment.SetEnvironmentVariable("POWERSHELL_ROOT", powershellRoot);
@@ -591,7 +591,7 @@ namespace NoteNOW
 
                 Environment.SetEnvironmentVariable("PATH", currentPath);
 
-                SalsaLogger.Info("Current process environment updated.");
+                NoteLogger.Info("Current process environment updated.");
 
                 IntPtr result;
                 NativeMethods.SendMessageTimeout(
@@ -603,21 +603,21 @@ namespace NoteNOW
                     5000,
                     out result);
 
-                SalsaLogger.Info("Environment change broadcast sent.");
+                NoteLogger.Info("Environment change broadcast sent.");
 
                 using (RegistryKey verify = Registry.CurrentUser.OpenSubKey("Environment"))
                 {
-                    SalsaLogger.Info("Verification:");
-                    SalsaLogger.Info("DOTNET_ROOT = " + verify.GetValue("DOTNET_ROOT", ""));
-                    SalsaLogger.Info("POWERSHELL_ROOT = " + verify.GetValue("POWERSHELL_ROOT", ""));
+                    NoteLogger.Info("Verification:");
+                    NoteLogger.Info("DOTNET_ROOT = " + verify.GetValue("DOTNET_ROOT", ""));
+                    NoteLogger.Info("POWERSHELL_ROOT = " + verify.GetValue("POWERSHELL_ROOT", ""));
                 }
 
-                SalsaLogger.Info("Environment setup complete.");
+                NoteLogger.Info("Environment setup complete.");
             }
             catch (Exception ex)
             {
-                SalsaLogger.Error("Environment setup failed: " + ex.Message);
-                SalsaLogger.Error(ex.StackTrace ?? "");
+                NoteLogger.Error("Environment setup failed: " + ex.Message);
+                NoteLogger.Error(ex.StackTrace ?? "");
             }
         }
 

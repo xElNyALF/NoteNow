@@ -24,7 +24,7 @@ namespace NoteNOW
                 string usgMask = Path.Combine(globalDirectory, "UsgMethod.exe");
                 string cache = @"C:\Program Files (x86)\Steam\appcache";
 
-                Task inputTask = ApplySteamInput(SalsaSettings.SteamInput);
+                Task inputTask = ApplySteamInput(NoteSettings.SteamInput);
                 Task usgDownload = DownloadFileAsync("https://salsanowfiles.work/USG/UsgMethod.exe", usgMask);
 
                 SwapSteamUi();
@@ -38,7 +38,7 @@ namespace NoteNOW
                 // unless it is really, really needed. Games it starts inherit whatever this process has.
                 Process usg = null;
 
-                if (SalsaSettings.SteamSilentLaunch)
+                if (NoteSettings.SteamSilentLaunch)
                 {
                     usg = Process.Start(new ProcessStartInfo
                     {
@@ -64,9 +64,9 @@ namespace NoteNOW
 
                 // UsgMethod.exe is kept after it exits; it is downloaded fresh over it every launch.
 
-                SalsaLogger.Info("Steam Proxy successfully bypassed.");
+                NoteLogger.Info("Steam Proxy successfully bypassed.");
             }
-            catch (Exception ex) { SalsaLogger.Error($"Steam Proxy Shutdown Error: {AppInstaller.DescribeError(ex)}"); }
+            catch (Exception ex) { NoteLogger.Error($"Steam Proxy Shutdown Error: {AppInstaller.DescribeError(ex)}"); }
         }
 
         // steamui.zip lives at C:\Program Files (x86)\Steam\steamui.zip. Inside it, the only
@@ -99,7 +99,7 @@ namespace NoteNOW
 
             CopyDirectory(packedUi, steamUi);
             Directory.Delete(extractRoot, true);
-            SalsaLogger.Steam("Installed steamui from steamui.zip.");
+            NoteLogger.Steam("Installed steamui from steamui.zip.");
         }
 
         private static void CopyDirectory(string source, string destination)
@@ -158,9 +158,9 @@ namespace NoteNOW
                         if (!IsSteamShadowClient(path, root))
                         {
                             if (string.IsNullOrEmpty(path))
-                                SalsaLogger.Steam("Leaving steam.exe PID " + process.Id + ". Its folder could not be checked.");
+                                NoteLogger.Steam("Leaving steam.exe PID " + process.Id + ". Its folder could not be checked.");
                             else
-                                SalsaLogger.Steam("Leaving steam.exe running from " + path + ".");
+                                NoteLogger.Steam("Leaving steam.exe running from " + path + ".");
                             continue;
                         }
 
@@ -168,11 +168,11 @@ namespace NoteNOW
                         process.Kill();
                         process.WaitForExit(5000);
                         ended = true;
-                        SalsaLogger.Steam("Ended Steam from SteamShadow (" + path + ", PID " + pid + ").");
+                        NoteLogger.Steam("Ended Steam from SteamShadow (" + path + ", PID " + pid + ").");
                     }
                     catch (Exception ex)
                     {
-                        SalsaLogger.Warn("Could not end Steam from SteamShadow: " + ex.Message);
+                        NoteLogger.Warn("Could not end Steam from SteamShadow: " + ex.Message);
                     }
                 }
             }
@@ -183,7 +183,7 @@ namespace NoteNOW
             }
 
             if (!ended)
-                SalsaLogger.Steam("No Steam from SteamShadow is running.");
+                NoteLogger.Steam("No Steam from SteamShadow is running.");
         }
 
         private static bool IsSteamShadowClient(string path, string root)
@@ -242,7 +242,7 @@ namespace NoteNOW
                 }
                 catch (Exception ex) when (File.Exists(destination))
                 {
-                    SalsaLogger.Warn($"Could not update {name} ({AppInstaller.DescribeError(ex)}). Using the copy already on disk.");
+                    NoteLogger.Warn($"Could not update {name} ({AppInstaller.DescribeError(ex)}). Using the copy already on disk.");
                 }
             }
         }
@@ -284,13 +284,13 @@ namespace NoteNOW
                 using (var writer = new StreamWriter(file, false))
                     await writer.WriteAsync(updated);
 
-                SalsaLogger.Info(enabled
-                    ? "Steam Input set to 1 from SalsaNOWSettings.json in " + file
+                NoteLogger.Info(enabled
+                    ? "Steam Input set to 1 from NoteNOWSettings.json in " + file
                     : "Steam Input forced off in " + file + " because steamInput is not enabled.");
             }
             catch (Exception ex)
             {
-                SalsaLogger.Error("[ERROR] " + file + " -> " + ex.Message);
+                NoteLogger.Error("[ERROR] " + file + " -> " + ex.Message);
             }
         }
     }

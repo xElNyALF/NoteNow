@@ -110,7 +110,7 @@ namespace NoteNOW
             SteamDetach.DisarmOverlay();
 
             // Load configuration once to share settings across modules
-            SalsaSettings.Load();
+            NoteSettings.Load();
 
             _ = Task.Run(() => BackgroundTasks.EnvironmentSetup());
 
@@ -149,7 +149,7 @@ namespace NoteNOW
         // starts SalsaSteamStartup.exe, which launches 64-bit SalsaSteam.
         static async Task StartSteamAsync(string globalDirectory)
         {
-            if (SalsaSettings.SalsaSteam)
+            if (NoteSettings.SalsaSteam)
             {
                 await SalsaSteamLauncher.RunAsync(globalDirectory);
                 return;
@@ -195,13 +195,13 @@ namespace NoteNOW
                 Directory.CreateDirectory(globalDirectory);
 
                 // Initialize local logging after resolving the NoteNOW-owned root.
-                SalsaLogger.Initialize(globalDirectory);
+                NoteLogger.Initialize(globalDirectory);
                 SteamDetach.LogDisarmResult();
-                SalsaLogger.Info($"NoteNOW data directory ready: {globalDirectory}");
+                NoteLogger.Info($"NoteNOW data directory ready: {globalDirectory}");
             }
             catch (Exception ex)
             {
-                SalsaLogger.ShowFatalError(ex.Message);
+                NoteLogger.ShowFatalError(ex.Message);
                 Environment.Exit(0);
             }
 

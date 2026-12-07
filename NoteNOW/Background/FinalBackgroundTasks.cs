@@ -21,7 +21,7 @@ namespace NoteNOW
             {
                 RemoveDxCache(globalDirectory);
                 ApplyFileAssociations(globalDirectory);
-                SalsaNOWSettingsApply.Start(token);
+                NoteSettingsApply.Start(token);
 
                 ApplyDesktopContextMenus(globalDirectory);
                 CreateSteamDesktopShortcut(globalDirectory);
@@ -32,12 +32,12 @@ namespace NoteNOW
                     await Task.WhenAny(hookTask, Task.Delay(1500));
 
                 await StartOpenShell(globalDirectory);
-                SalsaNOWSettingsApply.RefreshShellAppearance();
+                NoteSettingsApply.RefreshShellAppearance();
                 ShowFirstRunNotice(globalDirectory);
             }
             catch (Exception ex)
             {
-                SalsaLogger.Error("Desktop finalization failed: " + ex.Message);
+                NoteLogger.Error("Desktop finalization failed: " + ex.Message);
             }
         }
 
@@ -53,7 +53,7 @@ namespace NoteNOW
                     if (window != IntPtr.Zero)
                     {
                         NativeMethods.SendMessage(window, NativeMethods.WM_CLOSE, IntPtr.Zero, IntPtr.Zero);
-                        SalsaLogger.Info("StartHookWindow has been closed.");
+                        NoteLogger.Info("StartHookWindow has been closed.");
                         return;
                     }
                 }
@@ -62,7 +62,7 @@ namespace NoteNOW
                 await Task.Delay(200);
             }
 
-            SalsaLogger.Warn("StartHookWindow not found.");
+            NoteLogger.Warn("StartHookWindow not found.");
         }
 
         private static void RemoveDxCache(string globalDirectory)
@@ -74,11 +74,11 @@ namespace NoteNOW
             try
             {
                 Directory.Delete(dxCache, true);
-                SalsaLogger.Info("Removed Game Saves\\DXCache.");
+                NoteLogger.Info("Removed Game Saves\\DXCache.");
             }
             catch (Exception ex)
             {
-                SalsaLogger.Error("Failed to remove Game Saves\\DXCache: " + ex.Message);
+                NoteLogger.Error("Failed to remove Game Saves\\DXCache: " + ex.Message);
             }
         }
 
@@ -90,7 +90,7 @@ namespace NoteNOW
             string setUserFta = Path.Combine(globalDirectory, "SilentApps", "SetUserFTA.exe");
             if (!File.Exists(setUserFta))
             {
-                SalsaLogger.Warn("SetUserFTA.exe not found. Skipping file associations.");
+                NoteLogger.Warn("SetUserFTA.exe not found. Skipping file associations.");
                 return;
             }
 
@@ -118,15 +118,15 @@ namespace NoteNOW
             foreach (string extension in peazipExtensions)
                 associations.Add(new KeyValuePair<string, string>(extension, "PZ.Custom"));
 
-            SalsaNOWSettingsApply.ApplyUserFta(setUserFta, associations);
-            SalsaLogger.Info("File associations applied.");
+            NoteSettingsApply.ApplyUserFta(setUserFta, associations);
+            NoteLogger.Info("File associations applied.");
         }
 
         private static void RegisterOpenCommand(string keyPath, string exePath)
         {
             if (!File.Exists(exePath))
             {
-                SalsaLogger.Warn("Skipping file association command, missing: " + exePath);
+                NoteLogger.Warn("Skipping file association command, missing: " + exePath);
                 return;
             }
 
@@ -154,11 +154,11 @@ namespace NoteNOW
                     process?.WaitForExit();
                 }
 
-                SalsaLogger.Info("Classic right-click menu enabled.");
+                NoteLogger.Info("Classic right-click menu enabled.");
             }
             catch (Exception ex)
             {
-                SalsaLogger.Error("Classic right-click menu failed: " + ex.Message);
+                NoteLogger.Error("Classic right-click menu failed: " + ex.Message);
             }
         }
 
@@ -174,14 +174,14 @@ namespace NoteNOW
                 "Restart Steam",
                 Path.Combine(globalDirectory, "SilentApps", "RestartSteam.exe"));
 
-            SalsaLogger.Info("Desktop context menus applied.");
+            NoteLogger.Info("Desktop context menus applied.");
         }
 
         private static void AddBackgroundMenuCommand(string keyName, string menuName, string exePath)
         {
             if (!File.Exists(exePath))
             {
-                SalsaLogger.Warn("Skipping context menu " + menuName + ", missing: " + exePath);
+                NoteLogger.Warn("Skipping context menu " + menuName + ", missing: " + exePath);
                 return;
             }
 
@@ -248,11 +248,11 @@ namespace NoteNOW
                 try
                 {
                     File.Copy(source, dest);
-                    SalsaLogger.Info("Pinned Open-Shell shortcut: " + shortcut);
+                    NoteLogger.Info("Pinned Open-Shell shortcut: " + shortcut);
                 }
                 catch (Exception ex)
                 {
-                    SalsaLogger.Error("Failed to pin " + shortcut + ": " + ex.Message);
+                    NoteLogger.Error("Failed to pin " + shortcut + ": " + ex.Message);
                 }
             }
         }
@@ -270,11 +270,11 @@ namespace NoteNOW
             try
             {
                 Registry.CurrentUser.DeleteSubKeyTree(keyPath);
-                SalsaLogger.Info("Removed Explorer++ registry key.");
+                NoteLogger.Info("Removed Explorer++ registry key.");
             }
             catch (Exception ex)
             {
-                SalsaLogger.Error("Failed to remove Explorer++ registry: " + ex.Message);
+                NoteLogger.Error("Failed to remove Explorer++ registry: " + ex.Message);
             }
         }
 
@@ -283,7 +283,7 @@ namespace NoteNOW
             string startMenu = Path.Combine(globalDirectory, "SilentApps", "Open-Shell", "StartMenu.exe");
             if (!File.Exists(startMenu))
             {
-                SalsaLogger.Warn("Open-Shell StartMenu.exe not found.");
+                NoteLogger.Warn("Open-Shell StartMenu.exe not found.");
                 return;
             }
 
@@ -313,7 +313,7 @@ namespace NoteNOW
                 }
                 catch (Exception ex)
                 {
-                    SalsaLogger.Error("Open-Shell settings were not imported: " + ex.Message);
+                    NoteLogger.Error("Open-Shell settings were not imported: " + ex.Message);
                 }
             }
 
@@ -331,13 +331,13 @@ namespace NoteNOW
                 {
                     Process.Start(start);
                     if (retry)
-                        SalsaLogger.Warn("Open-Shell exited. Starting it again.");
+                        NoteLogger.Warn("Open-Shell exited. Starting it again.");
                     else
-                        SalsaLogger.Info("Open-Shell started.");
+                        NoteLogger.Info("Open-Shell started.");
                 }
                 catch (Exception ex)
                 {
-                    SalsaLogger.Error("Open-Shell failed to start: " + ex.Message);
+                    NoteLogger.Error("Open-Shell failed to start: " + ex.Message);
                 }
 
                 retry = true;
@@ -360,17 +360,17 @@ namespace NoteNOW
                     try
                     {
                         Process.Start(start);
-                        SalsaLogger.Warn("Open-Shell exited. Starting it again.");
+                        NoteLogger.Warn("Open-Shell exited. Starting it again.");
                     }
                     catch (Exception ex)
                     {
-                        SalsaLogger.Error("Open-Shell failed to start: " + ex.Message);
+                        NoteLogger.Error("Open-Shell failed to start: " + ex.Message);
                     }
                 }
             }
             catch (Exception ex)
             {
-                SalsaLogger.Error("Open-Shell watch failed: " + ex.Message);
+                NoteLogger.Error("Open-Shell watch failed: " + ex.Message);
             }
         }
 
@@ -414,11 +414,11 @@ namespace NoteNOW
                     ShowWelcomeDialog();
 
                     File.WriteAllText(marker, DateTime.Now.ToString("o"));
-                    SalsaLogger.Info("First-run notice acknowledged.");
+                    NoteLogger.Info("First-run notice acknowledged.");
                 }
                 catch (Exception ex)
                 {
-                    SalsaLogger.Error("First-run notice failed: " + ex.Message);
+                    NoteLogger.Error("First-run notice failed: " + ex.Message);
                 }
             });
 

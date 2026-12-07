@@ -111,7 +111,7 @@ namespace NoteNOW
             string globalDirectory = NoteNowPaths.InstallRoot;
             if (!Directory.Exists(globalDirectory))
             {
-                SalsaLogger.Error($"NoteNOW directory '{globalDirectory}' does not exist.");
+                NoteLogger.Error($"NoteNOW directory '{globalDirectory}' does not exist.");
                 Thread.Sleep(3000);
                 return Task.CompletedTask;
             }
@@ -122,7 +122,7 @@ namespace NoteNOW
             }
             catch (Exception ex)
             {
-                SalsaLogger.Error("Factory reset failed: " + ex.Message);
+                NoteLogger.Error("Factory reset failed: " + ex.Message);
                 Thread.Sleep(3000);
                 return Task.CompletedTask;
             }
@@ -149,7 +149,7 @@ namespace NoteNOW
 
                 if (!Directory.Exists(globalDirectory))
                 {
-                    SalsaLogger.Error($"NoteNOW directory '{globalDirectory}' does not exist.");
+                    NoteLogger.Error($"NoteNOW directory '{globalDirectory}' does not exist.");
                     Thread.Sleep(3000);
                     return;
                 }
@@ -199,7 +199,7 @@ namespace NoteNOW
             }
             catch (Exception ex)
             {
-                SalsaLogger.Error(ex.ToString());
+                NoteLogger.Error(ex.ToString());
             }
         }
 
@@ -220,7 +220,7 @@ namespace NoteNOW
             AppInstaller.CreateShortcut(name, desktopPath, targetPath, workDir, false);
             BackgroundTasks.RememberDesktopShortcut(globalDirectory, desktopPath);
             ReplacePinnedShortcut(desktopPath);
-            SalsaLogger.Info("Restored default shortcut: " + fileName);
+            NoteLogger.Info("Restored default shortcut: " + fileName);
         }
 
         private static void ReplacePinnedShortcut(string desktopPath)
@@ -272,11 +272,11 @@ namespace NoteNOW
 
                 SteamDetach.StartClean(new ProcessStartInfo { FileName = destination });
 
-                SalsaLogger.Info("Explorer++ downloaded successfully.");
+                NoteLogger.Info("Explorer++ downloaded successfully.");
             }
             catch (Exception ex)
             {
-                SalsaLogger.Error(ex.ToString());
+                NoteLogger.Error(ex.ToString());
             }
         }
 
@@ -312,7 +312,7 @@ namespace NoteNOW
             }
             catch (Exception ex)
             {
-                SalsaLogger.Error(ex.ToString());
+                NoteLogger.Error(ex.ToString());
             }
         }
 

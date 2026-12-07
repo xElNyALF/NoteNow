@@ -48,7 +48,7 @@ namespace NoteNOW
                     key?.SetValue("SystemUsesLightTheme", 0, Microsoft.Win32.RegistryValueKind.DWord);
                 }
             }
-            catch (Exception ex) { SalsaLogger.Error("Failed to set Dark Mode: " + ex.Message); }
+            catch (Exception ex) { NoteLogger.Error("Failed to set Dark Mode: " + ex.Message); }
 
             // 2. Use the user's wallpaper when one is set. Otherwise always download and apply the default.
             Directory.CreateDirectory(userWallpaperDir);
@@ -69,11 +69,11 @@ namespace NoteNOW
                             defaultWallpaper);
                     }
 
-                    SalsaLogger.Info("No user wallpaper set. Downloaded default wallpaper.");
+                    NoteLogger.Info("No user wallpaper set. Downloaded default wallpaper.");
                 }
                 catch (Exception ex)
                 {
-                    SalsaLogger.Error("Failed to download default wallpaper: " + ex.Message);
+                    NoteLogger.Error("Failed to download default wallpaper: " + ex.Message);
                 }
 
                 wallpaper = File.Exists(defaultWallpaper) ? defaultWallpaper : null;
@@ -139,21 +139,21 @@ namespace NoteNOW
                     {
                         string exePath = Path.Combine(appDir, desktop.exeName);
 
-                        SalsaLogger.Info("Starting desktop app: " + exePath);
+                        NoteLogger.Info("Starting desktop app: " + exePath);
                         FinalBackgroundTasks.EnableClassicContextMenu();
                         StartDesktopProcess(exePath, appDir);
                         _ = EnsureDesktopAvailableAsync(exePath, appDir);
                     }
                 }
 
-                if (SalsaSettings.BingWallpaperEnabled)
+                if (NoteSettings.BingWallpaperEnabled)
                 {
                     string bingWallpaper = await DownloadBingWallpaper(userWallpaperDir);
                     if (bingWallpaper != null)
                         wallpaper = bingWallpaper;
                 }
             }
-            catch (Exception ex) { SalsaLogger.Error(ex.ToString()); }
+            catch (Exception ex) { NoteLogger.Error(ex.ToString()); }
 
             if (wallpaper != null)
                 _ = KeepWallpaperAppliedAsync(userWallpaperDir, wallpaper);
@@ -182,7 +182,7 @@ namespace NoteNOW
                     {
                         if (!announced)
                         {
-                            SalsaLogger.Info("Desktop is available.");
+                            NoteLogger.Info("Desktop is available.");
                             announced = true;
                         }
 
@@ -190,12 +190,12 @@ namespace NoteNOW
                     }
 
                     announced = false;
-                    SalsaLogger.Warn("Desktop is not available. Starting " + exePath);
+                    NoteLogger.Warn("Desktop is not available. Starting " + exePath);
                     StartDesktopProcess(exePath, workingDirectory);
                 }
                 catch (Exception ex)
                 {
-                    SalsaLogger.Error("Desktop start failed: " + ex.Message);
+                    NoteLogger.Error("Desktop start failed: " + ex.Message);
                 }
             }
         }
@@ -256,7 +256,7 @@ namespace NoteNOW
         {
             if (!File.Exists(path))
             {
-                SalsaLogger.Error("Wallpaper file is missing: " + path);
+                NoteLogger.Error("Wallpaper file is missing: " + path);
                 return;
             }
 
@@ -271,7 +271,7 @@ namespace NoteNOW
             }
             catch (Exception ex)
             {
-                SalsaLogger.Error("Failed to set wallpaper registry: " + ex.Message);
+                NoteLogger.Error("Failed to set wallpaper registry: " + ex.Message);
             }
 
             // SPI often returns success before Explorer is the shell and still leaves a blank desktop.
@@ -287,11 +287,11 @@ namespace NoteNOW
 
             if (applied)
             {
-                SalsaLogger.Info("Wallpaper applied: " + path);
+                NoteLogger.Info("Wallpaper applied: " + path);
                 RedrawDesktop();
             }
             else
-                SalsaLogger.Error("Wallpaper was not applied: " + path);
+                NoteLogger.Error("Wallpaper was not applied: " + path);
         }
 
         // After a wallpaper change Explorer only repaints the parts of the desktop that windows uncovered, so the
@@ -315,7 +315,7 @@ namespace NoteNOW
             }
             catch (Exception ex)
             {
-                SalsaLogger.Warn("Desktop redraw failed: " + ex.Message);
+                NoteLogger.Warn("Desktop redraw failed: " + ex.Message);
             }
         }
 
@@ -341,7 +341,7 @@ namespace NoteNOW
             }
             catch (Exception ex)
             {
-                SalsaLogger.Warn("Shell wallpaper call failed: " + ex.Message);
+                NoteLogger.Warn("Shell wallpaper call failed: " + ex.Message);
                 return false;
             }
         }
@@ -416,7 +416,7 @@ namespace NoteNOW
             }
             catch (Exception ex)
             {
-                SalsaLogger.Warn("Failed to set background type: " + ex.Message);
+                NoteLogger.Warn("Failed to set background type: " + ex.Message);
             }
 
             try
@@ -429,7 +429,7 @@ namespace NoteNOW
             }
             catch (Exception ex)
             {
-                SalsaLogger.Warn("Failed to disable Windows Spotlight: " + ex.Message);
+                NoteLogger.Warn("Failed to disable Windows Spotlight: " + ex.Message);
             }
         }
 
@@ -476,7 +476,7 @@ namespace NoteNOW
                     if (shellId != appliedShellId)
                         await Task.Delay(1000);
 
-                    SalsaLogger.Info("Reapplying wallpaper (" + reason + "): " + path);
+                    NoteLogger.Info("Reapplying wallpaper (" + reason + "): " + path);
                     DisableBackgroundOverrides();
                     ApplyWallpaper(path);
 
@@ -487,13 +487,13 @@ namespace NoteNOW
                     if (WallpaperStillOurs(path))
                     {
                         failedAttempts = 0;
-                        SalsaLogger.Info("Wallpaper confirmed by the shell: " + path);
+                        NoteLogger.Info("Wallpaper confirmed by the shell: " + path);
                         RedrawDesktop();
                     }
                     else
                     {
                         failedAttempts++;
-                        SalsaLogger.Warn("Wallpaper not confirmed yet (attempt " + failedAttempts + "): " + path);
+                        NoteLogger.Warn("Wallpaper not confirmed yet (attempt " + failedAttempts + "): " + path);
                     }
 
                     appliedShellId = shellId;
@@ -502,7 +502,7 @@ namespace NoteNOW
                 }
                 catch (Exception ex)
                 {
-                    SalsaLogger.Error("Wallpaper watcher failed: " + ex.Message);
+                    NoteLogger.Error("Wallpaper watcher failed: " + ex.Message);
                 }
             }
         }

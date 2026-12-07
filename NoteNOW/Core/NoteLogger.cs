@@ -4,7 +4,7 @@ using System.Windows.Forms;
 
 namespace NoteNOW
 {
-    internal static class SalsaLogger
+    internal static class NoteLogger
     {
         private static string _logFilePath;
 
