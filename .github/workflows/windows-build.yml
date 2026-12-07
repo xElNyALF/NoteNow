@@ -1,0 +1,44 @@
+name: Windows build
+
+on:
+  push:
+    branches:
+      - master
+      - "notenow/**"
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Restore and compile (.NET Framework 4.8)
+    runs-on: windows-latest
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v6
+
+      - name: Configure MSBuild
+        uses: microsoft/setup-msbuild@v3
+
+      - name: Configure NuGet
+        uses: NuGet/setup-nuget@v4
+        with:
+          nuget-version: latest
+
+      - name: Restore NuGet packages
+        run: nuget restore SalsaNOW.sln -PackagesDirectory packages -NonInteractive
+
+      - name: Build Release
+        run: msbuild SalsaNOW.sln /t:Rebuild /p:Configuration=Release /p:Platform="Any CPU" /m /v:minimal
+
+      - name: Verify executable was produced
+        shell: pwsh
+        run: |
+          $exe = Join-Path $env:GITHUB_WORKSPACE "SalsaNOW\bin\Release\SalsaNOW.exe"
+          if (-not (Test-Path -LiteralPath $exe -PathType Leaf)) {
+            throw "Expected build output was not found: $exe"
+          }
+          Get-Item -LiteralPath $exe | Select-Object FullName, Length
