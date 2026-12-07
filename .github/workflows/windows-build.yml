@@ -37,8 +37,8 @@ jobs:
       - name: Verify executable was produced
         shell: pwsh
         run: |
-          $exe = Join-Path $env:GITHUB_WORKSPACE "SalsaNOW\bin\Release\SalsaNOW.exe"
+          $exe = Join-Path $env:GITHUB_WORKSPACE "SalsaNOW\bin\Release\NoteNOW.exe"
           if (-not (Test-Path -LiteralPath $exe -PathType Leaf)) {
-            throw "Expected build output was not found: $exe"
+            throw "Expected NoteNOW build output was not found: $exe"
           }
           Get-Item -LiteralPath $exe | Select-Object FullName, Length
