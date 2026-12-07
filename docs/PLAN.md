@@ -8,7 +8,9 @@
 - [ ] Record the exact upstream baseline commit.
 - [ ] Reproduce the original build locally.
 - [ ] Inventory runtime dependencies, downloaded payloads, and external endpoints.
-- [ ] Complete the initial security review before distributing builds.
+- [x] Remove the global accept-all TLS certificate callback.
+- [ ] Build and runtime-test TLS rejection behavior.
+- [ ] Complete the remaining network, download-integrity, and system-impact review before distributing builds.
 
 ## Phase 1 — Stabilize the inherited application
 
