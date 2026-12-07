@@ -64,3 +64,22 @@ jobs:
             throw "Expected NoteNOW build output was not found: $exe"
           }
           Get-Item -LiteralPath $exe | Select-Object FullName, Length
+
+      - name: Generate SHA-256 checksum
+        if: success() && startsWith(github.ref, 'refs/heads/notenow/')
+        shell: pwsh
+        run: |
+          $exe = Join-Path $env:GITHUB_WORKSPACE "NoteNOW\\bin\\Release\\NoteNOW.exe"
+          $hash = (Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash
+          "$hash  NoteNOW.exe" | Set-Content -LiteralPath "$exe.sha256" -Encoding ascii
+
+      - name: Upload NoteNOW development build
+        if: success() && startsWith(github.ref, 'refs/heads/notenow/')
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: NoteNOW-windows-x64-${{ github.sha }}
+          path: |
+            NoteNOW/bin/Release/NoteNOW.exe
+            NoteNOW/bin/Release/NoteNOW.exe.sha256
+          if-no-files-found: error
+          retention-days: 14
