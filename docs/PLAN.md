@@ -1,0 +1,52 @@
+# NoteNOW development plan
+
+## Phase 0 — Fork preparation
+
+- [x] Create the public fork and preserve upstream history.
+- [x] Create the `notenow/phase-0` working branch.
+- [x] Replace the upstream-facing README with NoteNOW project documentation.
+- [ ] Record the exact upstream baseline commit.
+- [ ] Reproduce the original build locally.
+- [ ] Inventory runtime dependencies, downloaded payloads, and external endpoints.
+- [ ] Complete the initial security review before distributing builds.
+
+## Phase 1 — Stabilize the inherited application
+
+- Add structured, consistent logging.
+- Replace unsafe network defaults with certificate validation and explicit endpoint policies.
+- Make background tasks observable and cancellation-aware.
+- Add a safe diagnostic / dry-run mode where feasible.
+- Document recovery behavior and test rollback paths.
+
+## Phase 2 — Modularize incrementally
+
+Keep the existing .NET Framework 4.8 target initially. Extract cohesive components only after tests and dependency boundaries are understood. Avoid a framework migration during the first stabilization pass.
+
+Proposed logical boundaries:
+
+- Core / configuration
+- Windows integration
+- GeForce NOW environment detection
+- Desktop integration
+- Application installation
+- Steam integration
+- Persistence and backups
+- Diagnostics and logging
+- Updates
+- Recovery
+
+## Phase 3 — Packaging and public beta
+
+- Reproducible release builds.
+- Dependency and artifact integrity checks.
+- Release notes and upgrade / rollback instructions.
+- CI build and test workflow.
+- Clear license and third-party notices.
+
+## Working principles
+
+1. Keep upstream history and attribution.
+2. Make small commits that can be reviewed and reverted.
+3. Do not change system state during ordinary local development tests.
+4. Do not distribute a build while a known critical security issue remains unresolved.
+5. Mark unverified behavior as unverified; do not claim compatibility without testing.
