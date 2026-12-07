@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 using System.Diagnostics;
 using Newtonsoft.Json;
 
-namespace SalsaNOW
+namespace NoteNOW
 {
     internal class Program
     {

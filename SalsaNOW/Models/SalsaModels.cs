@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace SalsaNOW
+namespace NoteNOW
 {
     public class SavePath
     {

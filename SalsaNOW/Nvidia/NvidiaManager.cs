@@ -1,7 +1,7 @@
 using System;
 using System.Runtime.InteropServices;
 
-namespace SalsaNOW
+namespace NoteNOW
 {   // Nvidia NVAPI Implementation
     // Credit: https://github.com/mercuryy-1337/
     internal static class NvidiaManager

@@ -2,7 +2,7 @@ using Microsoft.Win32;
 using System;
 using System.Threading.Tasks;
 
-namespace SalsaNOW
+namespace NoteNOW
 {
     // Points steam:// and HKCU\Software\Valve\Steam back at the original Steam when they still name SalsaSteam.
     // Games in I:\Apps\SalsaNOW\SalsaSteam\steamapps are left where they are.

@@ -2,7 +2,7 @@ using System;
 using System.IO;
 using System.Windows.Forms;
 
-namespace SalsaNOW
+namespace NoteNOW
 {
     internal static class SalsaLogger
     {

@@ -9,7 +9,7 @@ using System.Text;
 using System.Threading;
 using Newtonsoft.Json.Linq;
 
-namespace SalsaNOW
+namespace NoteNOW
 {
     internal class SteamDetach
     {

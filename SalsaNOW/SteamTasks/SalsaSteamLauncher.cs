@@ -7,7 +7,7 @@ using System.Runtime.InteropServices;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace SalsaNOW
+namespace NoteNOW
 {
     // Owns SalsaSteamStartup.exe. SalsaNOW installs it on every launch and puts its shortcut on the desktop.
     // The apps list only supplies its url and version (the "SalsaSteam 64-bit" entry) and never downloads it itself.

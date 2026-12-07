@@ -7,7 +7,7 @@ using System.Net;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace SalsaNOW
+namespace NoteNOW
 {
     internal static class DotNetInstaller
     {

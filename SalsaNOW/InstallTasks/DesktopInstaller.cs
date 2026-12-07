@@ -11,7 +11,7 @@ using System.Net;
 using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 
-namespace SalsaNOW
+namespace NoteNOW
 {
     internal static class DesktopInstaller
     {

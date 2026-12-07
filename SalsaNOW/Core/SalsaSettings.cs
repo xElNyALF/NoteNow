@@ -1,6 +1,6 @@
 using System;
 
-namespace SalsaNOW
+namespace NoteNOW
 {
     internal static class SalsaSettings
     {

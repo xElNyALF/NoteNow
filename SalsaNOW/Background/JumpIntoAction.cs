@@ -5,7 +5,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Threading.Tasks;
 
-namespace SalsaNOW
+namespace NoteNOW
 {
     // Starts the Jump into action target after SalsaNOW has finished setup.
     // ShellExecute so .exe, .lnk, .url, and steam://run go through Windows.
