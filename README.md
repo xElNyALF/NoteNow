@@ -40,7 +40,7 @@ For now, use the `notenow/phase-0` branch for preparation work. Do not use this 
 
 ## Compatibility warning
 
-NoteNOW uses its own runtime root (`I:\\Apps\\NoteNOW` on the GFN drive, or `%LOCALAPPDATA%\\NoteNOW` as a local fallback). No SalsaNOW files are imported or deleted automatically. Some application catalogs and downloads still depend on upstream SalsaNOW infrastructure. Do not run NoteNOW alongside SalsaNOW in the same session. See [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md).
+NoteNOW uses its own runtime root (`I:\Apps\NoteNOW` on the GFN drive, or `%LOCALAPPDATA%\NoteNOW` as a local fallback). No SalsaNOW files are imported or deleted automatically. Some application catalogs and downloads still depend on upstream SalsaNOW infrastructure. Do not run NoteNOW alongside SalsaNOW in the same session. See [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md).
 
 ## Security
 
