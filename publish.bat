@@ -5,7 +5,7 @@ set "ROOT=%~dp0"
 set "PROJECT=%ROOT%SalsaNOW\SalsaNOW.csproj"
 set "SOLUTION=%ROOT%SalsaNOW.sln"
 set "OUT=%ROOT%publish"
-set "EXE=%ROOT%SalsaNOW\bin\Release\SalsaNOW.exe"
+set "EXE=%ROOT%SalsaNOW\bin\Release\NoteNOW.exe"
 set "TOOLS_DIR=%ROOT%.tools"
 set "NUGET=%TOOLS_DIR%\nuget.exe"
 set "MSBUILD="
@@ -48,7 +48,7 @@ if not defined MSBUILD (
 if exist "%OUT%" rmdir /s /q "%OUT%"
 mkdir "%OUT%"
 
-echo Publishing SalsaNOW (Release, x64, single-file)...
+echo Building NoteNOW (Release, x64)...
 "%MSBUILD%" "%PROJECT%" ^
   /t:Rebuild ^
   /p:Configuration=Release ^
@@ -61,12 +61,12 @@ if errorlevel 1 (
 )
 
 if not exist "%EXE%" (
-  echo Build finished but SalsaNOW.exe was not found:
+  echo Build finished but NoteNOW.exe was not found:
   echo   %EXE%
   exit /b 1
 )
 
-copy /Y "%EXE%" "%OUT%\SalsaNOW.exe" >nul
+copy /Y "%EXE%" "%OUT%\NoteNOW.exe" >nul
 
 echo.
 echo Done: "%OUT%\SalsaNOW.exe"
