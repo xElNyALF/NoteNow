@@ -131,7 +131,7 @@ namespace NoteNOW
             "GTA5_Enhanced.exe"
         };
 
-        private const string OverlayWhitelistUrl = "https://salsanowfiles.work/jsons/SteamOverlayWhitelist.txt";
+        private const string OverlayWhitelistUrl = NoteNowEndpoints.SteamOverlayWhitelist;
         private static readonly object WhitelistGate = new object();
         private static string[] OverlayWhitelist = DefaultOverlayWhitelist;
         private static string WhitelistSignature = string.Join("\n", DefaultOverlayWhitelist);

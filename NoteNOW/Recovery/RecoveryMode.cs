@@ -141,7 +141,7 @@ namespace NoteNOW
         {
             Console.WriteLine("Restore shortcuts selected.");
 
-            const string jsonUrl = "https://salsanowfiles.work/jsons/apps.json";
+            const string jsonUrl = NoteNowEndpoints.RecoveryAppsManifest;
 
             try
             {
@@ -266,7 +266,7 @@ namespace NoteNOW
                 using (var wc = new WebClient())
                 {
                     await wc.DownloadFileTaskAsync(
-                        new Uri("https://salsanowfiles.work/exes/Explorer%2B%2B.exe"),
+                        new Uri(NoteNowEndpoints.ExplorerPlusPlusExecutable),
                         destination);
                 }
 
@@ -300,7 +300,7 @@ namespace NoteNOW
                 using (var wc = new WebClient())
                 {
                     await wc.DownloadFileTaskAsync(
-                        new Uri("https://salsanowfiles.work/zips/System.Informer.zip"),
+                        new Uri(NoteNowEndpoints.SystemInformerArchive),
                         zipPath);
                 }
 

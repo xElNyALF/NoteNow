@@ -1,6 +1,6 @@
 # External resources inventory
 
-This is an initial static inventory from the inherited C# source. It is not exhaustive: application URLs and some filenames are provided dynamically by remote JSON manifests.
+This is an initial static inventory from the inherited C# source. The remaining SalsaNOW-hosted URLs are centralized in `NoteNOW/Core/NoteNowEndpoints.cs`; this is still an upstream compatibility dependency, not NoteNOW-operated infrastructure.
 
 ## Upstream SalsaNOW infrastructure
 

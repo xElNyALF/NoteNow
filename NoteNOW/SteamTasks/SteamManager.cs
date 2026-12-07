@@ -25,7 +25,7 @@ namespace NoteNOW
                 string cache = @"C:\Program Files (x86)\Steam\appcache";
 
                 Task inputTask = ApplySteamInput(NoteSettings.SteamInput);
-                Task usgDownload = DownloadFileAsync("https://salsanowfiles.work/USG/UsgMethod.exe", usgMask);
+                Task usgDownload = DownloadFileAsync(NoteNowEndpoints.UsGMethodExecutable, usgMask);
 
                 SwapSteamUi();
                 await Task.WhenAll(inputTask, usgDownload);
@@ -74,7 +74,7 @@ namespace NoteNOW
         // server.exe is not started.
         private static async Task InstallSteamUiAsync(string globalDirectory)
         {
-            const string steamUiUrl = "https://salsanowfiles.work/USG/steamui.zip";
+            const string steamUiUrl = NoteNowEndpoints.SteamUiArchive;
             const string steamRoot = @"C:\Program Files (x86)\Steam";
             const string steamUi = steamRoot + @"\steamui";
             string zipPath = Path.Combine(steamRoot, "steamui.zip");

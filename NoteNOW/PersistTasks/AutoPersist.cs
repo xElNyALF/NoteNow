@@ -16,7 +16,7 @@ namespace NoteNOW
     {
         public static async Task BackupDesktopRegistry(CancellationToken token, string globalDirectory)
         {
-            const string jsonUrl = "https://salsanowfiles.work/ExplorerContents/jsons/RegistryList.json";
+            const string jsonUrl = NoteNowEndpoints.RegistryListManifest;
 
             string backupDir = Path.Combine(globalDirectory, "RegistryBackups");
             Directory.CreateDirectory(backupDir);
@@ -114,7 +114,7 @@ namespace NoteNOW
         public static async Task ApplyCustomRegistryFiles(string globalDirectory)
         {
             const string jsonUrl =
-                "https://salsanowfiles.work/ExplorerContents/jsons/RegistryFiles.json";
+                NoteNowEndpoints.RegistryFilesManifest;
 
             string downloadDir = Path.Combine(globalDirectory, "RegistryFiles");
             Directory.CreateDirectory(downloadDir);
@@ -161,7 +161,7 @@ namespace NoteNOW
             {
                 NoteLogger.Info("Setting up Cloud Save directory junctions...");
                 string json;
-                using (var wc = new WebClient()) json = await wc.DownloadStringTaskAsync("https://salsanowfiles.work/jsons/GameSavesPaths.json");
+                using (var wc = new WebClient()) json = await wc.DownloadStringTaskAsync(NoteNowEndpoints.GameSavePathsManifest);
                 var savePaths = JsonConvert.DeserializeObject<GamesSavePaths>(json);
                 string savesRoot = Path.Combine(globalDirectory, "Game Saves");
                 Directory.CreateDirectory(savesRoot);

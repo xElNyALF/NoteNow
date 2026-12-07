@@ -17,7 +17,7 @@ namespace NoteNOW
         // Parallel installation of user-defined apps from remote and local JSON sources
         public static async Task AppsInstallAsync(string globalDirectory, string customAppsJsonPath)
         {
-            const string jsonUrl = "https://salsanowfiles.work/jsons/appsV2.json";
+            const string jsonUrl = NoteNowEndpoints.AppsManifest;
             try
             {
                 List<Apps> apps;
@@ -181,7 +181,7 @@ namespace NoteNOW
         // Silent background app deployment with automated cleanup of obsolete files/folders
         public static async Task AppsInstallSilentAsync(string globalDirectory)
         {
-            const string jsonUrl = "https://salsanowfiles.work/jsons/silentappsV2.json";
+            const string jsonUrl = NoteNowEndpoints.SilentAppsManifest;
             string silentAppsPath = Path.Combine(globalDirectory, "SilentApps");
 
             try

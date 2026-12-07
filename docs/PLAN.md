@@ -13,6 +13,7 @@
 - [x] Remove the global accept-all TLS certificate callback.
 - [x] Disable automatic crash-log uploads; fatal errors are now shown locally.
 - [x] Add an initial inventory of inherited external services and download endpoints.
+- [x] Centralize SalsaNOW compatibility URLs in `NoteNowEndpoints`.
 - [ ] Build and runtime-test TLS rejection behavior after the most recent Phase 0 source changes.
 - [ ] Complete the remaining network, download-integrity, and system-impact review before distributing builds.
 
