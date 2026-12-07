@@ -38,6 +38,10 @@ Open the solution in Visual Studio 2022 or build with MSBuild after installing t
 
 For now, use the `notenow/phase-0` branch for preparation work. Do not use this branch as a production release.
 
+## Compatibility warning
+
+The Phase 0 executable is being renamed, but legacy SalsaNOW data paths and remote manifests have not yet been isolated. Do not run NoteNOW alongside SalsaNOW in the same session. See [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md).
+
 ## Security
 
 NoteNOW is not ready for general use or distribution. Security-sensitive inherited behavior is being reviewed before any public release. See [docs/SECURITY.md](docs/SECURITY.md).
