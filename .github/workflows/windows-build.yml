@@ -8,6 +8,7 @@ on:
     paths:
       - "NoteNOW/**"
       - "NoteNOW.sln"
+      - "scripts/**"
       - "publish.bat"
       - "packages.config"
       - ".github/workflows/windows-build.yml"
@@ -15,6 +16,7 @@ on:
     paths:
       - "NoteNOW/**"
       - "NoteNOW.sln"
+      - "scripts/**"
       - "publish.bat"
       - "packages.config"
       - ".github/workflows/windows-build.yml"
@@ -35,6 +37,10 @@ jobs:
     steps:
       - name: Check out source
         uses: actions/checkout@v6
+
+      - name: Run NoteNOW source safety checks
+        shell: pwsh
+        run: ./scripts/Verify-NoteNowSecurity.ps1
 
       - name: Configure MSBuild
         uses: microsoft/setup-msbuild@v3

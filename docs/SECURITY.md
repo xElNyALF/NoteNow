@@ -34,6 +34,12 @@ The inherited application changes registry settings, manages processes, installs
 
 See [EXTERNAL_RESOURCES.md](EXTERNAL_RESOURCES.md) for the initial static endpoint inventory.
 
+## Automated source checks
+
+The Windows CI workflow runs `scripts/Verify-NoteNowSecurity.ps1` before compilation. It checks for regressions such as accept-all TLS callbacks, automatic paste.rs log uploads, legacy install-root references, the old directory manifest, and uncentralized SalsaNOW endpoint URLs.
+
+These checks are guardrails, not a substitute for a full security audit or runtime testing.
+
 ## Distribution gate
 
 Do not publish NoteNOW binaries until the TLS fix is built and tested, external downloads are integrity-verified, and high-impact system changes have been reviewed.

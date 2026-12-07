@@ -5,7 +5,7 @@ using System.Threading.Tasks;
 namespace NoteNOW
 {
     // Points steam:// and HKCU\Software\Valve\Steam back at the original Steam when they still name SalsaSteam.
-    // Games in I:\Apps\SalsaNOW\SalsaSteam\steamapps are left where they are.
+    // Steam library files are managed separately and are not moved by this registry restore.
     internal static class SalsaSteamRevert
     {
         private const string SystemSteamDir = @"C:\Program Files (x86)\Steam";
