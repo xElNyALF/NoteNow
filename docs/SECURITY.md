@@ -32,6 +32,8 @@ The code still consumes externally hosted JSON manifests and downloads executabl
 
 The inherited application changes registry settings, manages processes, installs files, and configures Steam / desktop behavior. These operations need documented scopes, backups, explicit error handling, and tested recovery paths.
 
+See [EXTERNAL_RESOURCES.md](EXTERNAL_RESOURCES.md) for the initial static endpoint inventory.
+
 ## Distribution gate
 
 Do not publish NoteNOW binaries until the TLS fix is built and tested, external downloads are integrity-verified, and high-impact system changes have been reviewed.
