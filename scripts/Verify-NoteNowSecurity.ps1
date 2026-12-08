@@ -363,6 +363,13 @@ if ($backgroundTasks -match 'StartEacWatcherAsync|StartTerminateGFNExplorerShell
     $violations.Add("Legacy background tasks must not kill anti-cheat / Steam processes, delete Steam config, or close the default GFN shell.")
 }
 
+if ($backgroundTasks -notmatch 'Directory\.Exists\(dotnetRoot\)' -or
+    $backgroundTasks -notmatch 'Directory\.Exists\(powershellRoot\)' -or
+    $backgroundTasks -notmatch 'string\.IsNullOrWhiteSpace\(processDotnetRoot\)' -or
+    $backgroundTasks -notmatch 'string\.IsNullOrWhiteSpace\(processPowerShellRoot\)') {
+    $violations.Add("Environment setup must only add existing NoteNOW directories and must preserve existing DOTNET_ROOT / POWERSHELL_ROOT values.")
+}
+
 $nvidiaSource = Get-Content -LiteralPath (Join-Path $sourceRoot "Nvidia\NvidiaManager.cs") -Raw
 if ($nvidiaSource -match 'RestoreAllDefaults|DRS_RestoreAllDefaults' -or
     $nvidiaSource -notmatch 'SetMaximumPerformancePowerMode') {
