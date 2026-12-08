@@ -305,7 +305,7 @@ namespace NoteNOW
                             {
                                 try { if (File.Exists(verifiedFile)) File.Delete(verifiedFile); } catch { }
                             }
-                            WriteVersionMarker(versionMarkerFile, versionKey + "|" + app.sha256);
+                            WriteVersionMarker(versionMarkerFile, versionKey);
 
                             if (app.run == "true")
                                 StartSilentApp(app.name, appPath, false);
