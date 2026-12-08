@@ -1,68 +1,15 @@
 using Microsoft.Win32;
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
-using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using System.Windows.Forms;
 
 namespace NoteNOW
 {
     internal static class BackgroundTasks
     {
-        // Polls for Easy Anti-Cheat processes and terminates them to prevent GFN session shutdowns
-        public static async Task StartEacWatcherAsync(CancellationToken token)
-        {
-            var eacProcessNames = new[] { "EasyAntiCheat_EOS_Setup", "EasyAntiCheat_Setup", "EasyAntiCheat", "EasyAntiCheat_EOS" };
-
-            try
-            {
-                while (!token.IsCancellationRequested)
-                {
-                    await Task.Delay(5000, token);
-                    
-                    bool eacTerminated = false;
-
-                    // Iterate by specific name instead of polling ALL Windows processes
-                    foreach (var processName in eacProcessNames)
-                    {
-                        var runningProcs = Process.GetProcessesByName(processName);
-
-                        if (runningProcs.Length == 0) break;
-
-                        foreach (var proc in runningProcs)
-                        {
-                            try 
-                            { 
-                                if (!proc.HasExited) 
-                                {
-                                    proc.Kill(); 
-                                    NoteLogger.Warn($"Terminated blocked process: {proc.ProcessName}");
-                                    eacTerminated = true;
-                                }
-                            } 
-                            catch { }
-                            finally 
-                            { 
-                                proc.Dispose(); // Release OS handles immediately to prevent memory leaks in the loop
-                            }
-                        }
-                    }
-
-                    if (eacTerminated)
-                    {
-                        _ = Task.Run(() => MessageBox.Show("Easy Anti-Cheat processes have been terminated to prevent session issues. Anti-Cheat games don't work.", "NoteNOW", MessageBoxButtons.OK, MessageBoxIcon.Information));
-
-                        eacTerminated = false;
-                    }
-                }
-            }
-            catch (TaskCanceledException) { }
-        }
-        
         // Saves a desktop shortcut into Shortcuts only when its contents changed.
         // test.lnk is stored as test.lnk.bak, and test.url as test.url.bak.
         public static async Task StartShortcutsSavingAsync(string globalDirectory, CancellationToken token)
@@ -428,124 +375,6 @@ namespace NoteNOW
             {
                 NoteLogger.Error("Shortcut copy failed for " + Path.GetFileName(dest) + ": " + ex.Message);
             }
-        }
-
-        // Continuously monitors and terminates the default GFN CustomExplorer shell
-        public static async Task StartTerminateGFNExplorerShellAsync(CancellationToken token)
-        {
-            try
-            {
-                while (!token.IsCancellationRequested)
-                {
-                    await Task.Delay(500, token);
-                    IntPtr windowPtr = NativeMethods.FindWindowByCaption(IntPtr.Zero, "CustomExplorer");
-                    if (windowPtr != IntPtr.Zero)
-                    {
-                        NativeMethods.SendMessage(windowPtr, NativeMethods.WM_CLOSE, IntPtr.Zero, IntPtr.Zero);
-                        NoteLogger.Info("CustomExplorer has been closed.");
-                    }
-                }
-            }
-            catch (TaskCanceledException) { }
-        }
-
-        public static Task StartBrickPreventionAsync(CancellationToken token)
-        {
-            // HOTFIX1: Continue execution even if something goes wrong (will be improved in the near future)
-            try
-            {
-                string userData = @"C:\Program Files (x86)\Steam\userdata";
-                string blackListed = "\"LaunchOptions\"";
-
-                if (!Directory.Exists(userData))
-                    return Task.CompletedTask;
-
-                var watcher = new FileSystemWatcher
-                {
-                    Path = userData,
-                    Filter = "localconfig.vdf",
-                    IncludeSubdirectories = true,
-                    NotifyFilter = NotifyFilters.LastWrite | NotifyFilters.FileName
-                };
-
-                FileSystemEventHandler handler = (s, e) => HandleFile(e.FullPath, blackListed);
-                RenamedEventHandler renameHandler = (s, e) => HandleFile(e.FullPath, blackListed);
-
-                watcher.Created += handler;
-                watcher.Changed += handler;
-                watcher.Renamed += renameHandler;
-
-                watcher.EnableRaisingEvents = true;
-
-                // Initial scan (important)
-                foreach (var file in Directory.EnumerateFiles(userData, "localconfig.vdf", SearchOption.AllDirectories))
-                {
-                    HandleFile(file, blackListed);
-                }
-
-                // Keep alive until cancelled
-                return Task.Run(() =>
-                {
-                    try
-                    {
-                        token.WaitHandle.WaitOne();
-                    }
-                    finally
-                    {
-                        watcher.EnableRaisingEvents = false;
-                        watcher.Dispose();
-                    }
-                }, token);
-            }
-            catch (Exception ex)
-            {
-                NoteLogger.Error($"Brick prevention task failed: {ex.Message}, MAKE SURE YOU DO NOT USE THE STEAM LAUNCH OPTIONS");
-                return Task.CompletedTask;
-            }
-        }
-        private static void HandleFile(string path, string blackListed)
-        {
-            Task.Run(async () =>
-            {
-                for (int i = 0; i < 3; i++)
-                {
-                    try
-                    {
-                        if (!File.Exists(path))
-                            return;
-
-                        string content;
-                        using (var reader = new StreamReader(path))
-                        {
-                            content = await reader.ReadToEndAsync();
-                        }
-
-                        if (content.Contains(blackListed))
-                        {
-                            File.Delete(path);
-
-                            NativeMethods.ShowWindow(
-                                NativeMethods.GetConsoleWindow(),
-                                NativeMethods.SW_SHOW);
-
-                            NoteLogger.Error("STEAM LAUNCH OPTIONS DETECTED. Session terminated.");
-
-                            foreach (var p in Process.GetProcessesByName("steam"))
-                                p.Kill();
-                        }
-
-                        return;
-                    }
-                    catch (IOException)
-                    {
-                        await Task.Delay(200);
-                    }
-                    catch (UnauthorizedAccessException)
-                    {
-                        return;
-                    }
-                }
-            });
         }
 
         public static void EnvironmentSetup()
