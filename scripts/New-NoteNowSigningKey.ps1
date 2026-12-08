@@ -26,7 +26,7 @@ if ((Test-Path -LiteralPath $privatePath) -or (Test-Path -LiteralPath $publicPat
     throw "Signing key files already exist. Refusing to overwrite existing key material."
 }
 
-$rsa = New-Object System.Security.Cryptography.RSACryptoServiceProvider(3072)
+$rsa = [System.Security.Cryptography.RSACryptoServiceProvider]::new(3072)
 try {
     $rsa.PersistKeyInCsp = $false
     $privateXml = $rsa.ToXmlString($true)
@@ -41,10 +41,10 @@ finally {
 
 # Restrict the signing directory to the current Windows user.
 $identity = [System.Security.Principal.WindowsIdentity]::GetCurrent().User
-$acl = New-Object System.Security.AccessControl.DirectorySecurity
+$acl = [System.Security.AccessControl.DirectorySecurity]::new()
 $acl.SetAccessRuleProtection($true, $false)
 $acl.SetOwner($identity)
-$rule = New-Object System.Security.AccessControl.FileSystemAccessRule(
+$rule = [System.Security.AccessControl.FileSystemAccessRule]::new(
     $identity,
     [System.Security.AccessControl.FileSystemRights]::FullControl,
     [System.Security.AccessControl.InheritanceFlags]::ContainerInherit -bor [System.Security.AccessControl.InheritanceFlags]::ObjectInherit,
