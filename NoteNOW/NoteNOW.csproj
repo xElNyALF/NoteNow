@@ -111,6 +111,7 @@
     <Compile Include="Core\NoteNowPaths.cs" />
     <Compile Include="Core\NoteNowEndpoints.cs" />
     <Compile Include="Core\NotePackageIntegrity.cs" />
+    <Compile Include="Core\NoteSignedManifestVerifier.cs" />
     <Compile Include="Core\SafeZipExtractor.cs" />
     <Compile Include="Core\NoteProcessLauncher.cs" />
     <Compile Include="Core\NoteExecutionPolicy.cs" />
