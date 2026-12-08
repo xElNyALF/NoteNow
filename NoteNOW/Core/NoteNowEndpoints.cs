@@ -14,7 +14,6 @@ namespace NoteNOW
         public const string AppsManifest = BaseUrl + "/jsons/appsV2.json";
         public const string SilentAppsManifest = BaseUrl + "/jsons/silentappsV2.json";
         public const string DesktopManifest = BaseUrl + "/dev/jsons/ExplorerDesktop.json";
-        public const string DefaultWallpaperImage = BaseUrl + "/ExplorerContents/Wallpaper/WallpaperWin11.jpg";
         public const string RegistryListManifest = BaseUrl + "/ExplorerContents/jsons/RegistryList.json";
         public const string RecoveryAppsManifest = BaseUrl + "/jsons/apps.json";
         public const string ExplorerPlusPlusExecutable = BaseUrl + "/exes/Explorer%2B%2B.exe";
