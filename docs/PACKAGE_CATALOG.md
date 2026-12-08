@@ -48,7 +48,7 @@ The --self-test command includes a SHA-256 known-answer test (abc), a mismatch t
 
 A digest received from the same unsigned server as the package is **not** proof of publisher identity. It detects a partial/corrupt download and a package that does not match the value in the catalog. It does not protect against a compromised catalog host that changes both values.
 
-A generic RSA/SHA-256 signed-manifest verifier now exists in NoteNOW.Core as NoteSignedManifestVerifier. It verifies an envelope using an application-supplied public-key allowlist, rejects unknown key IDs, checks a monotonically increasing sequence value, and has self-tests for valid signatures, payload tampering, unknown keys, and stale sequence values.
+A generic RSA/SHA-256 signed-manifest verifier now exists in NoteNOW.Core as NoteSignedManifestVerifier. It verifies an envelope using an application-supplied public-key allowlist, rejects unknown key IDs, checks a sequence floor, and has self-tests for valid signatures, payload tampering, unknown keys, and stale sequence values. NoteManifestSequenceStore also persists each catalog's accepted sequence and payload digest, supports safe idempotent replay, and rejects rollback, sequence reuse with changed content, and corrupt local state.
 
 **It is not connected to the active installers yet, and no production public key is configured.** The current compatibility installers still read unsigned upstream manifests and use their SHA-256 fields for byte-integrity checks. Therefore this is an implementation building block, not a completed trust chain.
 
