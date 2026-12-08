@@ -23,6 +23,12 @@
 - [x] Remove automatic deletion of silent-app files based on a remote catalog.
 - [x] Disable recovery payload downloads and the inherited automatic .NET runtime downloader pending verified package provenance.
 - [x] Add SHA-256 known-answer and mismatch self-tests to `--self-test`.
+- [x] Implement a generic RSA/SHA-256 signed-manifest verifier with key-ID allowlisting and sequence-floor checks.
+- [x] Add signed-manifest tests for valid signatures, tampering, unknown keys, and stale sequence values.
+- [ ] Generate and pin the NoteNOW production public key; keep its private key outside the repository.
+- [ ] Connect the signed-manifest verifier to every app, silent-app, desktop, and recovery package flow.
+- [ ] Persist trusted manifest sequence numbers to prevent rollback across application restarts.
+
 - [ ] Authenticate package manifests with a signature verified by an embedded public key.
 - [ ] Migrate remaining runtime catalogs and assets to NoteNOW-controlled infrastructure.
 
