@@ -15,6 +15,7 @@ namespace NoteNOW
         private const int SupportedSchemaVersion = 1;
         private const string SupportedAlgorithm = "rsa-pkcs1-sha256";
         private const int MaxPayloadBytes = 8 * 1024 * 1024;
+        private const int MaxEnvelopeCharacters = 16 * 1024 * 1024;
 
         public sealed class VerifiedManifest
         {
@@ -22,7 +23,7 @@ namespace NoteNOW
             {
                 KeyId = keyId;
                 Sequence = sequence;
-                Payload = payload;
+                Payload = (byte[])payload.Clone();
             }
 
             public string KeyId { get; private set; }
@@ -37,6 +38,8 @@ namespace NoteNOW
         {
             if (string.IsNullOrWhiteSpace(envelopeJson))
                 throw new InvalidDataException("Signed manifest envelope is empty.");
+            if (envelopeJson.Length > MaxEnvelopeCharacters)
+                throw new InvalidDataException("Signed manifest envelope exceeds the permitted size.");
 
             if (trustedPublicKeys == null || trustedPublicKeys.Count == 0)
                 throw new InvalidOperationException("No trusted NoteNOW manifest public keys are configured.");
@@ -44,7 +47,12 @@ namespace NoteNOW
             JObject envelope;
             try
             {
-                envelope = JObject.Parse(envelopeJson);
+                envelope = JObject.Parse(
+                    envelopeJson,
+                    new JsonLoadSettings
+                    {
+                        DuplicatePropertyNameHandling = DuplicatePropertyNameHandling.Error
+                    });
             }
             catch (Exception ex)
             {
@@ -60,6 +68,9 @@ namespace NoteNOW
                 throw new InvalidDataException("Signed manifest signature algorithm is not supported.");
 
             string keyId = ReadRequiredString(envelope, "keyId");
+            if (keyId.Length > 64)
+                throw new InvalidDataException("Signed manifest key ID is too long.");
+
             long sequence = ReadRequiredLong(envelope, "sequence");
             if (sequence <= 0 || sequence <= minimumSequence)
                 throw new InvalidDataException("Signed manifest sequence is invalid or older than the trusted minimum.");
@@ -86,8 +97,8 @@ namespace NoteNOW
             if (payload.Length == 0 || payload.Length > MaxPayloadBytes)
                 throw new InvalidDataException("Signed manifest payload size is outside the permitted range.");
 
-            if (signature.Length < 128 || signature.Length > 1024)
-                throw new InvalidDataException("Signed manifest signature size is outside the permitted range.");
+            if (signature.Length < 256 || signature.Length > 512)
+                throw new InvalidDataException("Signed manifest signature must correspond to an RSA-2048 to RSA-4096 key.");
 
             bool validSignature;
             try
@@ -96,6 +107,9 @@ namespace NoteNOW
                 {
                     rsa.PersistKeyInCsp = false;
                     rsa.FromXmlString(publicKeyXml);
+                    if (rsa.KeySize < 2048 || signature.Length != rsa.KeySize / 8)
+                        throw new CryptographicException("Trusted manifest key must be RSA-2048 or stronger and match the signature size.");
+
                     validSignature = rsa.VerifyData(
                         payload,
                         CryptoConfig.MapNameToOID("SHA256"),
