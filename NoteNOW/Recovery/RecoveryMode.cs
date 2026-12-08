@@ -154,12 +154,11 @@ namespace NoteNOW
                     return;
                 }
 
-                using (var wc = new WebClient())
                 {
-                    string json = await wc.DownloadStringTaskAsync(jsonUrl);
-                    var apps = JsonConvert.DeserializeObject<List<Apps>>(json);
-                    if (apps == null)
-                        throw new InvalidDataException("Recovery application catalog is empty or invalid.");
+                    List<Apps> apps = await NoteSignedManifestCatalog.DownloadAndDeserializeAsync(
+                        jsonUrl,
+                        "recovery-shortcuts",
+                        NoteCatalogValidators.ParseRecoveryApps);
 
                     foreach (var app in apps)
                     {
