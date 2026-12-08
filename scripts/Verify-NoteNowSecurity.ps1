@@ -355,6 +355,13 @@ foreach ($consumer in $installPathConsumers) {
         }
     }
 }
+
+$backgroundTasksPath = Join-Path $sourceRoot "Background\BackgroundTasks.cs"
+$backgroundTasks = Get-Content -LiteralPath $backgroundTasksPath -Raw
+if ($backgroundTasks -match 'StartEacWatcherAsync|StartTerminateGFNExplorerShellAsync|StartBrickPreventionAsync|EasyAntiCheat|localconfig\.vdf|Process\.Kill\(' -or
+    $program -match 'StartEacWatcherAsync\(|StartTerminateGFNExplorerShellAsync\(|StartBrickPreventionAsync\(') {
+    $violations.Add("Legacy background tasks must not kill anti-cheat / Steam processes, delete Steam config, or close the default GFN shell.")
+}
 if ($catalogClient -notmatch 'parseAndValidate\(payloadJson\)' -or
     $catalogClient -notmatch 'SequenceStore\.Commit\(' -or
     $zipSafetySource -notmatch 'NoteSignedManifestCatalog\.RunSelfTests\(' -or
