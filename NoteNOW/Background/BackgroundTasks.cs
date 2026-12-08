@@ -389,6 +389,8 @@ namespace NoteNOW
 
                 bool hasDotnet = Directory.Exists(dotnetRoot);
                 bool hasPowerShell = Directory.Exists(powershellRoot);
+                string processDotnetRoot = Environment.GetEnvironmentVariable("DOTNET_ROOT") ?? string.Empty;
+                string processPowerShellRoot = Environment.GetEnvironmentVariable("POWERSHELL_ROOT") ?? string.Empty;
                 if (!hasDotnet && !hasPowerShell)
                 {
                     NoteLogger.Info("Environment setup skipped: no NoteNOW-managed .NET or PowerShell directory exists.");
@@ -396,6 +398,8 @@ namespace NoteNOW
                 }
 
                 bool registryChanged = false;
+                bool useDotnetRoot = false;
+                bool usePowerShellRoot = false;
                 using (RegistryKey key = Registry.CurrentUser.CreateSubKey("Environment"))
                 {
                     if (key == null)
@@ -404,29 +408,35 @@ namespace NoteNOW
                         return;
                     }
 
-                    // Preserve existing user-defined roots. Only fill missing values when the
-                    // corresponding target directory actually exists.
-                    if (hasDotnet && string.IsNullOrWhiteSpace(key.GetValue("DOTNET_ROOT", null) as string))
+                    string registryDotnetRoot = key.GetValue("DOTNET_ROOT", null) as string ?? string.Empty;
+                    string registryPowerShellRoot = key.GetValue("POWERSHELL_ROOT", null) as string ?? string.Empty;
+
+                    // Preserve machine, user, and process-level choices. Only fill missing
+                    // values when the NoteNOW-managed directory exists and no different root is set.
+                    useDotnetRoot = hasDotnet &&
+                        (string.IsNullOrWhiteSpace(registryDotnetRoot) || string.Equals(registryDotnetRoot, dotnetRoot, StringComparison.OrdinalIgnoreCase)) &&
+                        (string.IsNullOrWhiteSpace(processDotnetRoot) || string.Equals(processDotnetRoot, dotnetRoot, StringComparison.OrdinalIgnoreCase));
+                    usePowerShellRoot = hasPowerShell &&
+                        (string.IsNullOrWhiteSpace(registryPowerShellRoot) || string.Equals(registryPowerShellRoot, powershellRoot, StringComparison.OrdinalIgnoreCase)) &&
+                        (string.IsNullOrWhiteSpace(processPowerShellRoot) || string.Equals(processPowerShellRoot, powershellRoot, StringComparison.OrdinalIgnoreCase));
+
+                    if (useDotnetRoot && string.IsNullOrWhiteSpace(registryDotnetRoot))
                     {
                         key.SetValue("DOTNET_ROOT", dotnetRoot, RegistryValueKind.String);
                         registryChanged = true;
                     }
-                    else if (!hasDotnet)
-                        NoteLogger.Info("DOTNET_ROOT was not changed because the NoteNOW runtime directory is absent.");
 
-                    if (hasPowerShell && string.IsNullOrWhiteSpace(key.GetValue("POWERSHELL_ROOT", null) as string))
+                    if (usePowerShellRoot && string.IsNullOrWhiteSpace(registryPowerShellRoot))
                     {
                         key.SetValue("POWERSHELL_ROOT", powershellRoot, RegistryValueKind.String);
                         registryChanged = true;
                     }
-                    else if (!hasPowerShell)
-                        NoteLogger.Info("POWERSHELL_ROOT was not changed because the NoteNOW PowerShell directory is absent.");
 
                     string path = key.GetValue("Path", "") as string ?? string.Empty;
                     string updatedPath = path;
-                    if (hasDotnet)
+                    if (useDotnetRoot)
                         updatedPath = AddPathIfMissing(updatedPath, dotnetRoot);
-                    if (hasPowerShell)
+                    if (usePowerShellRoot)
                         updatedPath = AddPathIfMissing(updatedPath, powershellRoot);
 
                     if (!string.Equals(path, updatedPath, StringComparison.OrdinalIgnoreCase))
@@ -439,16 +449,16 @@ namespace NoteNOW
                         key.Flush();
                 }
 
-                if (hasDotnet && string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("DOTNET_ROOT")))
+                if (useDotnetRoot && string.IsNullOrWhiteSpace(processDotnetRoot))
                     Environment.SetEnvironmentVariable("DOTNET_ROOT", dotnetRoot);
-                if (hasPowerShell && string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("POWERSHELL_ROOT")))
+                if (usePowerShellRoot && string.IsNullOrWhiteSpace(processPowerShellRoot))
                     Environment.SetEnvironmentVariable("POWERSHELL_ROOT", powershellRoot);
 
                 string currentPath = Environment.GetEnvironmentVariable("PATH") ?? string.Empty;
                 string updatedCurrentPath = currentPath;
-                if (hasDotnet)
+                if (useDotnetRoot)
                     updatedCurrentPath = AddPathIfMissing(updatedCurrentPath, dotnetRoot);
-                if (hasPowerShell)
+                if (usePowerShellRoot)
                     updatedCurrentPath = AddPathIfMissing(updatedCurrentPath, powershellRoot);
                 if (!string.Equals(currentPath, updatedCurrentPath, StringComparison.OrdinalIgnoreCase))
                     Environment.SetEnvironmentVariable("PATH", updatedCurrentPath);
