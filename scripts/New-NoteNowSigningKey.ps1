@@ -71,7 +71,12 @@ finally {
 $privateAcl = Get-Acl -LiteralPath $privatePath
 $privateAcl.SetAccessRuleProtection($true, $false)
 $privateAcl.SetOwner($identity)
-$privateAcl.AddAccessRule($rule)
+$privateRule = [System.Security.AccessControl.FileSystemAccessRule]::new(
+    $identity,
+    [System.Security.AccessControl.FileSystemRights]::FullControl,
+    [System.Security.AccessControl.AccessControlType]::Allow
+)
+$privateAcl.AddAccessRule($privateRule)
 Set-Acl -LiteralPath $privatePath -AclObject $privateAcl
 
 Write-Host "NoteNOW RSA-3072 signing key pair created."
