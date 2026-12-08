@@ -8,11 +8,12 @@ All notable NoteNOW changes are recorded here. This project is still in Phase 0;
 - NoteNOW-specific runtime paths, diagnostics, and safe startup gating.
 - SHA-256 checks for application, silent-application, and desktop-shell downloads.
 - Temporary staging and replacement for verified executable and ZIP packages.
-- RSA/SHA-256 signed-manifest verifier with key-ID allowlisting and sequence-floor checks.
+- RSA/SHA-256 signed-manifest verifier and HTTPS-only signed catalog client with key-ID allowlisting.
 - Persistent per-catalog manifest sequence and payload-digest state to reject rollback and sequence reuse with changed content.
-- Self-tests for hash matching, signature verification, manifest tampering, unknown keys, stale sequences, and corrupt state files.
+- Self-tests for hash matching, signature verification, manifest tampering, unknown keys, stale sequences, corrupt sequence state, and catalog schema validation.
 - Local RSA-3072 key-generation and signed-manifest creation scripts.
-- Windows CI checks for source safety and PowerShell signing-script syntax.
+- Signed catalog enforcement for app, silent-app, desktop-shell, registry-backup, and recovery metadata.
+- Windows CI checks for source safety, signing-script integration, and catalog validation.
 
 ### Changed
 - Single-instance session lock now fails closed if the lock cannot be acquired or checked.
@@ -28,9 +29,8 @@ All notable NoteNOW changes are recorded here. This project is still in Phase 0;
 - Steam overlay injection and proxy-bypass components.
 
 ### Still pending
-- Pin a production signing public key and integrate signed manifests into all installers.
-- Persist the highest accepted manifest sequence across restarts.
-- Replace upstream mutable catalogs with NoteNOW-controlled, reviewed catalogs.
+- Generate and pin the production signing public key; the built-in allowlist currently remains empty and remote catalogs fail closed.
+- Publish NoteNOW-controlled signed catalog envelopes and migrate remaining runtime assets off inherited upstream services.
 - Complete runtime tests in a disposable supported session.
 - Implement a tested installer, uninstaller, upgrade, and rollback flow.
 - Complete the release-specific license and dependency audit.
