@@ -362,6 +362,12 @@ if ($backgroundTasks -match 'StartEacWatcherAsync|StartTerminateGFNExplorerShell
     $program -match 'StartEacWatcherAsync\(|StartTerminateGFNExplorerShellAsync\(|StartBrickPreventionAsync\(') {
     $violations.Add("Legacy background tasks must not kill anti-cheat / Steam processes, delete Steam config, or close the default GFN shell.")
 }
+
+$nvidiaSource = Get-Content -LiteralPath (Join-Path $sourceRoot "Nvidia\NvidiaManager.cs") -Raw
+if ($nvidiaSource -match 'RestoreAllDefaults|DRS_RestoreAllDefaults' -or
+    $nvidiaSource -notmatch 'SetMaximumPerformancePowerMode') {
+    $violations.Add("NVIDIA integration must change only the requested power-management setting and must not reset user driver profiles.")
+}
 if ($catalogClient -notmatch 'parseAndValidate\(payloadJson\)' -or
     $catalogClient -notmatch 'SequenceStore\.Commit\(' -or
     $zipSafetySource -notmatch 'NoteSignedManifestCatalog\.RunSelfTests\(' -or
