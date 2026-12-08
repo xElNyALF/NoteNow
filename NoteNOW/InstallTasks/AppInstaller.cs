@@ -78,8 +78,8 @@ namespace NoteNOW
                         webClient.Headers.Add("Pragma", "no-cache");
 
                         string desktopPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Desktop), app.name + ".lnk");
-                        string appDir = NoteNowPaths.GetSafeChildPath(globalDirectory, app.name, "Application directory");
-                        string appExePath = NoteNowPaths.GetSafeChildPath(globalDirectory, app.exeName, "Application executable path");
+                        string appDir = NoteNowPaths.GetSafeInstallDirectoryPath(globalDirectory, app.name, "Application directory");
+                        string appExePath = NoteNowPaths.GetSafeInstallRootFilePath(globalDirectory, app.exeName, "Application executable path");
                         string appZipExe = NoteNowPaths.GetSafeChildPath(appDir, app.exeName, "Application archive executable path");
                         bool isZip = app.fileExtension == "zip";
                         bool isExe = app.fileExtension == "exe";
