@@ -199,6 +199,11 @@ if ($appInstaller -notmatch 'NormalizeSha256\(item\.sha256' -or
     $appInstaller -notmatch 'DownloadVerifiedToTempAsync') {
     $violations.Add("Application catalogs must require SHA-256 and verify all downloaded packages before installation.")
 }
+if ($appInstaller -notmatch 'Package downgrade was rejected' -or
+    $appInstaller -notmatch 'localText, versionKey' -or
+    $appInstaller -notmatch 'GetVersionKey\(app\.version\) \+ "\|" \+ app\.sha256') {
+    $violations.Add("App package update checks must reject downgrades and bind installed markers to SHA-256.")
+}
 
 $desktopInstaller = Get-Content -LiteralPath $desktopInstallerPath -Raw
 if ($desktopInstaller -notmatch 'NormalizeSha256\(item\.sha256' -or
