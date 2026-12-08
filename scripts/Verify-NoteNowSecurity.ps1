@@ -239,6 +239,15 @@ if ($recovery -match 'DownloadFileTaskAsync') {
     $violations.Add("Recovery mode must not directly download executable or archive payloads without package integrity verification.")
 }
 
+$approvedDirectDownloadFiles = @("AppInstaller.cs", "DesktopInstaller.cs", "BackgroundTasks.cs", "DotNetInstaller.cs")
+foreach ($file in $sourceFiles) {
+    $content = Get-Content -LiteralPath $file.FullName -Raw
+    if ($content -match 'DownloadFileTaskAsync|\bDownloadFile\s*\(' -and
+        $file.Name -notin $approvedDirectDownloadFiles) {
+        $violations.Add("Unreviewed direct file download call found in active source: $($file.FullName)")
+    }
+}
+
 $appInstaller = Get-Content -LiteralPath $appInstallerPath -Raw
 if ($appInstaller -notmatch 'NormalizeSha256\(item\.sha256' -or
     $appInstaller -notmatch 'VerifyFile\(path, app\.sha256\)' -or
