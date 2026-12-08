@@ -32,6 +32,11 @@ namespace NoteNOW
                 if (item.fileExtension != "exe" && item.fileExtension != "zip")
                     throw new InvalidDataException("Unsupported application extension for " + item.name + ".");
 
+                if (item.fileExtension == "zip")
+                    NoteNowPaths.GetSafeInstallDirectoryPath(NoteNowPaths.InstallRoot, item.name, "Application directory");
+                else
+                    NoteNowPaths.GetSafeInstallRootFilePath(NoteNowPaths.InstallRoot, item.exeName, "Application executable path");
+
                 item.url = NoteNowEndpoints.RequireHttpsUri(item.url, "Application download URL").AbsoluteUri;
                 item.sha256 = NotePackageIntegrity.NormalizeSha256(item.sha256, "Application package SHA-256");
                 item.run = NormalizeBoolean(item.run, "Application run flag", "false");
@@ -88,6 +93,7 @@ namespace NoteNOW
                 if (!names.Add(item.name))
                     throw new InvalidDataException("Desktop catalog contains duplicate desktop names.");
 
+                NoteNowPaths.GetSafeInstallDirectoryPath(NoteNowPaths.InstallRoot, item.name, "Desktop directory");
                 item.url = NoteNowEndpoints.RequireHttpsUri(item.url, "Desktop download URL").AbsoluteUri;
                 item.sha256 = NotePackageIntegrity.NormalizeSha256(item.sha256, "Desktop package SHA-256");
                 item.run = NormalizeBoolean(item.run, "Desktop run flag", "false");
@@ -113,6 +119,11 @@ namespace NoteNOW
                     throw new InvalidDataException("Unsupported recovery application type for " + item.name + ".");
                 if (!names.Add(item.name))
                     throw new InvalidDataException("Recovery application catalog contains duplicate names.");
+
+                if (item.fileExtension == "zip")
+                    NoteNowPaths.GetSafeInstallDirectoryPath(NoteNowPaths.InstallRoot, item.name, "Recovery application directory");
+                else
+                    NoteNowPaths.GetSafeInstallRootFilePath(NoteNowPaths.InstallRoot, item.exeName, "Recovery executable path");
             }
 
             return apps;
