@@ -426,7 +426,7 @@ namespace NoteNOW
             thread.Join();
         }
 
-        private const string WelcomeTitle = "SalsaNOW";
+        private const string WelcomeTitle = "NoteNOW";
         private const string WelcomeInstruction = "Always close the session from the Windows Start menu button \"Shutdown Session\".";
         private const string WelcomeContent =
             "The following paths persist if you have persistent storage:\n" +
