@@ -48,6 +48,17 @@ Application and desktop catalog entries are validated before a filesystem path i
 
 These controls reduce common archive and path-handling risks; they do not authenticate the remote publisher or prove that downloaded binaries are safe.
 
+## Package integrity gate
+
+Every app, silent-app, and desktop-shell catalog entry must now provide a 64-character hexadecimal `sha256` value. NoteNOW verifies the downloaded bytes before promoting an executable or extracting an archive. ZIP packages are extracted into a staging directory and only promoted after extraction succeeds. Existing app directories are preserved until the staged replacement is ready.
+
+The automatic cleanup pass that deleted files absent from a remote silent-app catalog has been removed. Recovery-mode downloads of Explorer++ and System Informer are disabled until they can use the same verified package pipeline. The inherited automatic .NET runtime downloader is excluded from the active build.
+
+**Trust boundary:** a SHA-256 value from the same unsigned server as the package is not publisher authentication. It detects accidental corruption and mismatched downloads, but a compromised manifest host could replace both the package and its digest. Before public binary distribution, NoteNOW needs an authenticated manifest (for example, a signed manifest verified with a public key embedded in the application) and a controlled key-rotation/revocation plan.
+
+Legacy catalogs without a valid `sha256` field fail closed. There is no automatic fallback to unverified downloads.
+
+
 ## Automated source checks
 
 The Windows CI workflow runs `scripts/Verify-NoteNowSecurity.ps1` before compilation. It checks for regressions such as accept-all TLS callbacks, automatic paste.rs log uploads, legacy install-root references, the old directory manifest, and uncentralized SalsaNOW endpoint URLs.
@@ -68,7 +79,7 @@ Automatic launching of catalog apps and desktop shells is disabled by default. A
 
 ## Distribution gate
 
-Do not publish NoteNOW binaries until the TLS fix is built and tested, external downloads are integrity-verified, and high-impact system changes have been reviewed.
+Do not publish NoteNOW binaries until TLS rejection is tested, package manifests are authenticated (not merely hashed), external downloads are integrity-verified, and high-impact system changes have been reviewed.
 
 ## Reporting
 
