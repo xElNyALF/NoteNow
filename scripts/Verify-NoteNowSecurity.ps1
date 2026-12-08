@@ -242,12 +242,15 @@ if ($recovery -match 'DownloadFileTaskAsync') {
     $violations.Add("Recovery mode must not directly download executable or archive payloads without package integrity verification.")
 }
 
-$approvedDirectDownloadFiles = @("AppInstaller.cs", "DesktopInstaller.cs", "BackgroundTasks.cs", "DotNetInstaller.cs", "NotePackageIntegrity.cs")
 foreach ($file in $sourceFiles) {
     $content = Get-Content -LiteralPath $file.FullName -Raw
-    if ($content -match 'DownloadFileTaskAsync|\bDownloadFile\s*\(' -and
-        $file.Name -notin $approvedDirectDownloadFiles) {
-        $violations.Add("Unreviewed direct file download call found in active source: $($file.FullName)")
+    if ($content -match 'DownloadFileTaskAsync|\bDownloadFile\s*\(|DownloadStringTaskAsync|new\s+WebClient\s*\(') {
+        $violations.Add("Uncentralized WebClient or direct download call found in NoteNOW source: $($file.FullName)")
+    }
+
+    if ($content -match 'HttpWebRequest|WebRequest\.Create\(' -and
+        $file.Name -notin @("NotePackageIntegrity.cs", "NoteSignedManifestCatalog.cs")) {
+        $violations.Add("HTTP request creation must stay inside the reviewed HTTPS download clients: $($file.FullName)")
     }
 }
 
