@@ -59,12 +59,17 @@ namespace NoteNOW
                 // that they cannot target the same installation directory or executable path.
                 var installedNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
                 var installedExecutables = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                var topLevelDestinations = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
                 foreach (Apps app in apps)
                 {
                     if (app == null ||
                         !installedNames.Add(app.name) ||
                         !installedExecutables.Add(app.exeName))
                         throw new InvalidDataException("Combined application catalogs contain duplicate names or executable paths.");
+
+                    string destinationName = app.fileExtension == "zip" ? app.name : app.exeName;
+                    if (!topLevelDestinations.Add(destinationName))
+                        throw new InvalidDataException("Combined application catalogs contain conflicting top-level install destinations.");
                 }
 
                 var tasks = apps.Select(app => Task.Run(async () =>
