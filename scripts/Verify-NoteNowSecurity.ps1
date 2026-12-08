@@ -242,6 +242,41 @@ if ($desktopInstaller -notmatch 'NormalizeSha256\(item\.sha256' -or
     $violations.Add("Desktop shell packages must be hash-verified and staged before replacement.")
 }
 
+$keyGeneratorPath = Join-Path $repoRoot "scripts\New-NoteNowSigningKey.ps1"
+$manifestSignerPath = Join-Path $repoRoot "scripts\New-NoteNowSignedManifest.ps1"
+foreach ($scriptPath in @($keyGeneratorPath, $manifestSignerPath)) {
+    if (-not (Test-Path -LiteralPath $scriptPath -PathType Leaf)) {
+        $violations.Add("Required manifest signing script is missing: $scriptPath")
+        continue
+    }
+
+    $tokens = $null
+    $parseErrors = $null
+    [System.Management.Automation.Language.Parser]::ParseFile(
+        $scriptPath,
+        [ref]$tokens,
+        [ref]$parseErrors
+    ) | Out-Null
+
+    if ($parseErrors.Count -gt 0) {
+        $violations.Add("PowerShell syntax errors found in signing script: $scriptPath")
+    }
+}
+
+$keyGenerator = Get-Content -LiteralPath $keyGeneratorPath -Raw
+if ($keyGenerator -notmatch 'RSACryptoServiceProvider\]::new\(3072\)' -or
+    $keyGenerator -notmatch 'SetAccessRuleProtection' -or
+    $keyGenerator -notmatch 'Signing key material must be stored outside the NoteNOW repository') {
+    $violations.Add("Signing key generation must create RSA-3072 keys outside the repository with restricted ACLs.")
+}
+
+$manifestSigner = Get-Content -LiteralPath $manifestSignerPath -Raw
+if ($manifestSigner -notmatch 'SignData\(\$payload' -or
+    $manifestSigner -notmatch 'NOTENOW_SIGNING_PRIVATE_KEY' -or
+    $manifestSigner -notmatch 'Private key files must be stored outside the NoteNOW repository') {
+    $violations.Add("Manifest signing must use the protected private-key input and preserve private-key separation.")
+}
+
 
 if ($violations.Count -gt 0) {
     $details = "NoteNOW source safety checks failed:" + [Environment]::NewLine + " - " +
