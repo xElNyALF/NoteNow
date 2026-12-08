@@ -269,7 +269,8 @@ if ($desktopInstaller -notmatch 'NormalizeSha256\(item\.sha256' -or
 
 $keyGeneratorPath = Join-Path $repoRoot "scripts\New-NoteNowSigningKey.ps1"
 $manifestSignerPath = Join-Path $repoRoot "scripts\New-NoteNowSignedManifest.ps1"
-foreach ($scriptPath in @($keyGeneratorPath, $manifestSignerPath)) {
+$signingTestPath = Join-Path $repoRoot "scripts\Test-NoteNowSigningTools.ps1"
+foreach ($scriptPath in @($keyGeneratorPath, $manifestSignerPath, $signingTestPath)) {
     if (-not (Test-Path -LiteralPath $scriptPath -PathType Leaf)) {
         $violations.Add("Required manifest signing script is missing: $scriptPath")
         continue
