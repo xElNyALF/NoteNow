@@ -191,6 +191,7 @@ namespace NoteNOW
                 NoteSignedManifestVerifier.RunSelfTests();
                 NoteManifestSequenceStore.RunSelfTests();
                 NoteSignedManifestCatalog.RunSelfTests();
+                NoteCatalogValidators.RunSelfTests();
             }
             finally
             {
