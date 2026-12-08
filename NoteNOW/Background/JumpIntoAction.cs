@@ -1,4 +1,3 @@
-using Microsoft.Win32;
 using Newtonsoft.Json;
 using System;
 using System.Diagnostics;
@@ -7,9 +6,8 @@ using System.Threading.Tasks;
 
 namespace NoteNOW
 {
-    // Starts the Jump into action target after SalsaNOW has finished setup.
-    // ShellExecute so .exe, .lnk, .url, and steam://run go through Windows.
-    // Do not use StartClean. steam:// must reach SalsaSteam or Steam with its own environment.
+    // Starts the configured user-selected target after NoteNOW has finished setup.
+    // ShellExecute lets Windows handle .exe, .lnk, .url, and the normal steam:// protocol.
     internal static class JumpIntoAction
     {
         private static readonly string ConfigPath = NoteNowPaths.SettingsFile;
@@ -94,22 +92,17 @@ namespace NoteNOW
             NoteLogger.Info("Jump into action started " + path + ".");
         }
 
-        // SalsaSteam needs longer before it accepts steam://. Normal Steam only needs a short pause.
+        // Only the normal Steam client is supported for steam:// links.
         private static async Task RunSteamProtocolAsync(string target)
         {
-            if (SalsaSteamIsPresent())
-            {
-                NoteLogger.Info("SalsaSteam is present. Waiting 5 seconds before " + target + ".");
-                await Task.Delay(TimeSpan.FromSeconds(5));
-            }
-            else if (NormalSteamIsPresent())
+            if (NormalSteamIsPresent())
             {
                 NoteLogger.Info("Steam is present. Waiting 2 seconds before " + target + ".");
                 await Task.Delay(TimeSpan.FromSeconds(2));
             }
             else
             {
-                NoteLogger.Warn("Steam was not found. Starting " + target + " anyway.");
+                NoteLogger.Warn("Steam was not found. Starting " + target + " through the registered Windows protocol anyway.");
             }
 
             Process.Start(new ProcessStartInfo
@@ -120,65 +113,12 @@ namespace NoteNOW
             NoteLogger.Info("Jump into action started " + target + ".");
         }
 
-        private static bool TargetsSteamProtocol(string path)
-        {
-            if (path.StartsWith("steam://", StringComparison.OrdinalIgnoreCase))
-                return true;
-
-            if (!path.EndsWith(".url", StringComparison.OrdinalIgnoreCase))
-                return false;
-
-            try
-            {
-                string text = File.ReadAllText(path);
-                return text.IndexOf("steam://", StringComparison.OrdinalIgnoreCase) >= 0;
-            }
-            catch
-            {
-                return false;
-            }
-        }
-
-        private static bool SalsaSteamIsPresent()
-        {
-            if (NoteSettings.SalsaSteam)
-                return true;
-
-            if (RegistryContains(Registry.CurrentUser, @"Software\Classes\steam\Shell\Open\Command", null, "SalsaSteam"))
-                return true;
-
-            if (RegistryContains(Registry.LocalMachine, @"Software\Classes\steam\Shell\Open\Command", null, "SalsaSteam"))
-                return true;
-
-            if (RegistryContains(Registry.CurrentUser, @"Software\Valve\Steam", "SteamExe", "SalsaSteam"))
-                return true;
-
-            return AnyProcess("SalsaSteam", "SalsaSteamStartup");
-        }
-
         private static bool NormalSteamIsPresent()
         {
             if (AnyProcess("steam"))
                 return true;
 
             return File.Exists(@"C:\Program Files (x86)\Steam\steam.exe");
-        }
-
-        private static bool RegistryContains(RegistryKey hive, string subKey, string valueName, string text)
-        {
-            try
-            {
-                using (RegistryKey key = hive.OpenSubKey(subKey))
-                {
-                    object value = key?.GetValue(valueName ?? "");
-                    string textValue = value as string;
-                    return textValue != null && textValue.IndexOf(text, StringComparison.OrdinalIgnoreCase) >= 0;
-                }
-            }
-            catch
-            {
-                return false;
-            }
         }
 
         private static bool AnyProcess(params string[] names)
