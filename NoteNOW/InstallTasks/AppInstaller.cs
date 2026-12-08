@@ -194,14 +194,10 @@ namespace NoteNOW
             try
             {
                 Directory.CreateDirectory(silentAppsPath);
-                List<SilentApps> apps;
-                using (var wc = new WebClient())
-                {
-                    string json = await wc.DownloadStringTaskAsync(jsonUrl);
-                    apps = JsonConvert.DeserializeObject<List<SilentApps>>(json);
-                    if (apps == null)
-                        throw new InvalidDataException("Silent application catalog is empty or invalid.");
-                }
+                List<SilentApps> apps = await NoteSignedManifestCatalog.DownloadAndDeserializeAsync(
+                    jsonUrl,
+                    "silent-apps",
+                    NoteCatalogValidators.ParseSilentApps);
 
                 // Validate the complete manifest before cleanup so invalid data cannot delete existing files.
                 foreach (SilentApps item in apps)
