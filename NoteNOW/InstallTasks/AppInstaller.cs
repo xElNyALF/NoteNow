@@ -20,48 +20,40 @@ namespace NoteNOW
             const string jsonUrl = NoteNowEndpoints.AppsManifest;
             try
             {
-                List<Apps> apps;
-                using (var wc = new WebClient())
+                var apps = new List<Apps>();
+
+                try
                 {
-                    string json = await wc.DownloadStringTaskAsync(jsonUrl);
-                    apps = JsonConvert.DeserializeObject<List<Apps>>(json);
-                    if (apps == null)
-                        throw new InvalidDataException("Application catalog is empty or invalid.");
+                    apps = await NoteSignedManifestCatalog.DownloadAndDeserializeAsync(
+                        jsonUrl,
+                        "apps",
+                        NoteCatalogValidators.ParseApps);
+                }
+                catch (Exception ex)
+                {
+                    NoteLogger.Warn("Signed remote application catalog was not accepted: " + DescribeError(ex));
                 }
 
-                // Load custom apps from local JSON if provided via arguments
-                if (!string.IsNullOrEmpty(customAppsJsonPath) && System.IO.File.Exists(customAppsJsonPath))
+                // Explicitly supplied local catalogs remain available even while no production
+                // signing key is pinned. Local packages still require HTTPS and SHA-256 validation.
+                if (!string.IsNullOrEmpty(customAppsJsonPath) && File.Exists(customAppsJsonPath))
                 {
                     try
                     {
-                        var customApps = JsonConvert.DeserializeObject<List<Apps>>(System.IO.File.ReadAllText(customAppsJsonPath));
-                        if (customApps != null) apps.AddRange(customApps);
+                        List<Apps> customApps = NoteCatalogValidators.ParseApps(File.ReadAllText(customAppsJsonPath));
+                        apps.AddRange(customApps);
                     }
-                    catch (Exception ex) { NoteLogger.Error($"Custom JSON Error: {ex.Message}"); }
+                    catch (Exception ex)
+                    {
+                        NoteLogger.Error("Local custom application catalog was rejected: " + ex.Message);
+                    }
                 }
 
-                // Validate catalog metadata before deriving paths or downloading anything.
-                foreach (Apps item in apps)
+                if (apps.Count == 0)
                 {
-                    if (item == null)
-                        throw new InvalidDataException("Application catalog contains a null entry.");
-
-                    item.name = NoteNowPaths.GetSafeFileName(item.name, "Application name");
-                    item.exeName = NoteNowPaths.GetSafeFileName(item.exeName, "Application executable name");
-                    item.fileExtension = (item.fileExtension ?? string.Empty).Trim().ToLowerInvariant();
-                    if (item.fileExtension != "exe" && item.fileExtension != "zip")
-                        throw new InvalidDataException("Unsupported application extension for " + item.name + ".");
-
-                    item.url = NoteNowEndpoints.RequireHttpsUri(item.url, "Application download URL").AbsoluteUri;
-                    item.sha256 = NotePackageIntegrity.NormalizeSha256(item.sha256, "Application package SHA-256");
-                    if (string.IsNullOrWhiteSpace(item.run))
-                        item.run = "false";
-                    if (!string.Equals(item.run, "true", StringComparison.OrdinalIgnoreCase) &&
-                        !string.Equals(item.run, "false", StringComparison.OrdinalIgnoreCase))
-                        throw new InvalidDataException("Invalid run flag for " + item.name + ".");
-                    item.run = item.run.ToLowerInvariant();
+                    NoteLogger.Warn("No signed remote or valid local application catalog is available. No applications will be installed.");
+                    return;
                 }
-
 
                 var tasks = apps.Select(app => Task.Run(async () =>
                 {
