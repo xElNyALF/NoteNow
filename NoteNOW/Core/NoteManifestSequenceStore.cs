@@ -20,7 +20,10 @@ namespace NoteNOW
 
         private sealed class SequenceRecord
         {
+            [JsonProperty("sequence")]
             public long Sequence { get; set; }
+
+            [JsonProperty("payloadSha256")]
             public string PayloadSha256 { get; set; }
         }
 
