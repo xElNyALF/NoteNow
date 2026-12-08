@@ -411,9 +411,24 @@ namespace NoteNOW
             if (!System.IO.File.Exists(versionMarkerFile))
                 return true;
 
-            // Compare the complete version + digest marker. A package replacement with the
-            // same product version but different bytes must still trigger an update.
             string localText = System.IO.File.ReadAllText(versionMarkerFile).Trim();
+            string remoteVersionText = versionKey.Split('|')[0];
+            string localVersionText = localText.Split('|')[0];
+
+            if (!TryParseFileVersion(remoteVersionText, out var remoteVersion))
+                throw new InvalidDataException("Remote package version is invalid.");
+
+            if (!TryParseFileVersion(localVersionText, out var localVersion))
+                return true;
+
+            // Do not permit a remote catalog to silently downgrade an installed package.
+            if (remoteVersion < localVersion)
+                throw new InvalidDataException("Package downgrade was rejected.");
+
+            if (remoteVersion > localVersion)
+                return true;
+
+            // Same semantic version but different bytes is a package replacement.
             return !string.Equals(localText, versionKey, StringComparison.OrdinalIgnoreCase);
         }
 
