@@ -54,7 +54,7 @@ namespace NoteNOW
 
                     if (eacTerminated)
                     {
-                        _ = Task.Run(() => MessageBox.Show("Easy Anti-Cheat processes have been terminated to prevent session issues. Anti-Cheat games don't work.", "SalsaNOW", MessageBoxButtons.OK, MessageBoxIcon.Information));
+                        _ = Task.Run(() => MessageBox.Show("Easy Anti-Cheat processes have been terminated to prevent session issues. Anti-Cheat games don't work.", "NoteNOW", MessageBoxButtons.OK, MessageBoxIcon.Information));
 
                         eacTerminated = false;
                     }
