@@ -57,6 +57,12 @@ foreach ($file in $sourceFiles) {
 
 $programPath = Join-Path $sourceRoot "Program.cs"
 $program = Get-Content -LiteralPath $programPath -Raw
+if ($program -match 'catch\s*\{\s*return\s+true\s*;') {
+    $violations.Add("The single-instance safety lock must fail closed when lock acquisition throws.")
+}
+if ($program -notmatch 'fail closed when session exclusivity is unknown') {
+    $violations.Add("The single-instance safety lock fail-closed guard is missing.")
+}
 $diagnosticsIndex = $program.IndexOf('"--diagnostics"', [StringComparison]::Ordinal)
 $selfTestIndex = $program.IndexOf('"--self-test"', [StringComparison]::Ordinal)
 $environmentGuardIndex = $program.IndexOf('if (!Directory.Exists(@"C:\Asgard"))', [StringComparison]::Ordinal)
