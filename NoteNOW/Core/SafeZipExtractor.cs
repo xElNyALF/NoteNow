@@ -190,6 +190,7 @@ namespace NoteNOW
                 NotePackageIntegrity.RunSelfTests();
                 NoteSignedManifestVerifier.RunSelfTests();
                 NoteManifestSequenceStore.RunSelfTests();
+                NoteSignedManifestCatalog.RunSelfTests();
             }
             finally
             {
