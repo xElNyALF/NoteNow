@@ -48,9 +48,13 @@ The --self-test command includes a SHA-256 known-answer test (abc), a mismatch t
 
 A digest received from the same unsigned server as the package is **not** proof of publisher identity. It detects a partial/corrupt download and a package that does not match the value in the catalog. It does not protect against a compromised catalog host that changes both values.
 
-Before NoteNOW publishes general-purpose binaries, the package catalog must be cryptographically authenticated. The planned design is a signed manifest (for example, RSA/SHA-256) verified against a public key embedded in the application. The signing private key must be stored outside the repository in a controlled release environment. Key rotation, revocation, rollback protection, and release provenance must be designed before enabling that trust path.
+A generic RSA/SHA-256 signed-manifest verifier now exists in NoteNOW.Core as NoteSignedManifestVerifier. It verifies an envelope using an application-supplied public-key allowlist, rejects unknown key IDs, checks a monotonically increasing sequence value, and has self-tests for valid signatures, payload tampering, unknown keys, and stale sequence values.
 
-Until signed manifests are implemented and tested, legacy compatibility catalogs remain an upstream dependency and are not suitable as a trusted public package source. Entries without valid digests fail closed; NoteNOW does not fall back to unverified downloads.
+**It is not connected to the active installers yet, and no production public key is configured.** The current compatibility installers still read unsigned upstream manifests and use their SHA-256 fields for byte-integrity checks. Therefore this is an implementation building block, not a completed trust chain.
+
+Before NoteNOW publishes general-purpose binaries, the package catalog must be cryptographically authenticated. The signing private key must be stored outside the repository in a controlled release environment. Key rotation, revocation, persistent anti-rollback state, and release provenance must be integrated and tested before enabling that trust path.
+
+Until signed manifests are wired into every installer and a real public key is pinned, legacy compatibility catalogs remain an upstream dependency and are not suitable as a trusted public package source. Entries without valid digests fail closed; NoteNOW does not fall back to unverified downloads.
 
 ## Producing a digest
 
