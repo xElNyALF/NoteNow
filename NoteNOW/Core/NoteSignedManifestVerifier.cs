@@ -19,16 +19,21 @@ namespace NoteNOW
 
         public sealed class VerifiedManifest
         {
+            private readonly byte[] _payload;
+
             internal VerifiedManifest(string keyId, long sequence, byte[] payload)
             {
                 KeyId = keyId;
                 Sequence = sequence;
-                Payload = (byte[])payload.Clone();
+                _payload = (byte[])payload.Clone();
             }
 
             public string KeyId { get; private set; }
             public long Sequence { get; private set; }
-            public byte[] Payload { get; private set; }
+            public byte[] Payload
+            {
+                get { return (byte[])_payload.Clone(); }
+            }
         }
 
         public static VerifiedManifest Verify(
