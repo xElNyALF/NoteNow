@@ -155,6 +155,58 @@ namespace NoteNOW
             return config;
         }
 
+        public static void RunSelfTests()
+        {
+            const string validHash = "BA7816BF8F01CFEA414140DE5DAE2223B00361A396177A9CB410FF61F20015AD";
+            string validApp =
+                "[{\"name\":\"Example\",\"fileExtension\":\"exe\",\"exeName\":\"Example.exe\"," +
+                "\"run\":\"false\",\"url\":\"https://example.com/Example.exe\",\"version\":\"1.0.0\"," +
+                "\"sha256\":\"" + validHash + "\"}]";
+
+            List<Apps> apps = ParseApps(validApp);
+            if (apps.Count != 1 || apps[0].name != "Example" || apps[0].sha256 != validHash)
+                throw new InvalidOperationException("Application catalog validator self-test failed.");
+
+            ExpectRejected(() => ParseApps(validApp.Replace("\"Example.exe\"", "\"../Example.exe\"")));
+            ExpectRejected(() => ParseApps(validApp.Replace(validHash, "missing")));
+            ExpectRejected(() => ParseApps(validApp.Replace("\"name\":\"Example\"", "\"name\":\"Example\",\"unused\":\"x\"")
+                .Replace("}]",
+                    ",{\"name\":\"Example\",\"fileExtension\":\"exe\",\"exeName\":\"Other.exe\",\"run\":\"false\",\"url\":\"https://example.com/Other.exe\",\"version\":\"1.0.0\",\"sha256\":\"" + validHash + "\"}]")));
+
+            string registryJson =
+                "{\"BackupIntervalSeconds\":30,\"RegistryKeys\":[{\"Key\":\"HKCU\\\\Software\\\\NoteNOW\",\"File\":\"NoteNOW.reg\"}]}";
+            RegistryBackupConfig registry = ParseRegistryBackupConfig(registryJson);
+            if (registry.RegistryKeys.Count != 1 || registry.BackupIntervalSeconds != 30)
+                throw new InvalidOperationException("Registry catalog validator self-test failed.");
+
+            ExpectRejected(() => ParseRegistryBackupConfig(
+                registryJson.Replace("HKCU", "HKLM")));
+            ExpectRejected(() => ParseRegistryBackupConfig(
+                registryJson.Replace("NoteNOW.reg", "../escape.reg")));
+
+            string desktopJson =
+                "[{\"name\":\"Shell\",\"exeName\":\"Shell.exe\",\"run\":\"false\"," +
+                "\"url\":\"https://example.com/Shell.zip\",\"sha256\":\"" + validHash + "\"}]";
+            if (ParseDesktopInfo(desktopJson).Count != 1)
+                throw new InvalidOperationException("Desktop catalog validator self-test failed.");
+
+            ExpectRejected(() => ParseDesktopInfo(desktopJson.Replace("https://", "http://")));
+        }
+
+        private static void ExpectRejected(Action action)
+        {
+            try
+            {
+                action();
+            }
+            catch (Exception ex) when (ex is InvalidDataException || ex is InvalidOperationException)
+            {
+                return;
+            }
+
+            throw new InvalidOperationException("Catalog validator accepted invalid metadata.");
+        }
+
         private static List<T> DeserializeList<T>(string json, string description)
         {
             List<T> value;
