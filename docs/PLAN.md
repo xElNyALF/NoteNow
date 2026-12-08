@@ -34,10 +34,12 @@
 
 
 - [ ] Generate and pin the NoteNOW production public key; keep its private key outside the repository.
-- [ ] Connect the signed-manifest verifier to every app, silent-app, desktop, and recovery package flow.
-- [ ] Persist trusted manifest sequence numbers to prevent rollback across application restarts.
+- [x] Connect signed-manifest verification to app, silent-app, desktop-shell, registry-backup, and recovery catalog consumers.
+- [x] Persist per-catalog manifest sequence and payload digests across application restarts.
+- [x] Validate catalog schemas before committing their accepted sequence.
 
-- [ ] Authenticate package manifests with a signature verified by an embedded public key.
+- [ ] Generate and pin the NoteNOW production public key; the compiled allowlist is deliberately empty until the maintainer supplies a reviewed public key.
+- [ ] Publish signed catalogs with the configured key and test key rotation / revocation.
 - [ ] Migrate remaining runtime catalogs and assets to NoteNOW-controlled infrastructure.
 
 - [x] Remove inherited Steam overlay memory-hook/injection and Steam proxy-bypass modules from the active NoteNOW build.
