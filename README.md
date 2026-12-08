@@ -53,11 +53,11 @@ Running `NoteNOW.exe` without arguments stays in safe mode and exits without cha
 ## Validation commands
 
 - `NoteNOW.exe --diagnostics` — read-only environment report.
-- `NoteNOW.exe --self-test` — temporary-file tests for safe ZIP extraction, manifest paths, and HTTPS URLs.
+- `NoteNOW.exe --self-test` — temporary-file tests for safe ZIP extraction, manifest paths, HTTPS URLs, and SHA-256 integrity.
 - `NoteNOW.exe --enable-system-customization` — explicitly enables the GeForce NOW customization workflow after a typed confirmation.
 - `NoteNOW.exe --allow-remote-app-launch` — explicitly opts into launching apps marked for automatic launch in remote catalogs. Review their source and publisher before using this option.
 
-Both commands return without entering the GeForce NOW runtime workflow.
+The diagnostics and self-test commands exit without entering the GeForce NOW runtime workflow.
 
 ## Package integrity
 
