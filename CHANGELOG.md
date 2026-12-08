@@ -9,7 +9,8 @@ All notable NoteNOW changes are recorded here. This project is still in Phase 0;
 - SHA-256 checks for application, silent-application, and desktop-shell downloads.
 - Temporary staging and replacement for verified executable and ZIP packages.
 - RSA/SHA-256 signed-manifest verifier with key-ID allowlisting and sequence-floor checks.
-- Self-tests for hash matching, signature verification, manifest tampering, unknown keys, and stale sequences.
+- Persistent per-catalog manifest sequence and payload-digest state to reject rollback and sequence reuse with changed content.
+- Self-tests for hash matching, signature verification, manifest tampering, unknown keys, stale sequences, and corrupt state files.
 - Local RSA-3072 key-generation and signed-manifest creation scripts.
 - Windows CI checks for source safety and PowerShell signing-script syntax.
 
