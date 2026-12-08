@@ -181,8 +181,11 @@ else {
     $integrity = Get-Content -LiteralPath $integrityPath -Raw
     if ($integrity -notmatch 'SHA256\.Create\(' -or
         $integrity -notmatch 'DownloadVerifiedToTempAsync' -or
-        $integrity -notmatch 'ExtractAndPromoteDirectory') {
-        $violations.Add("The package integrity verifier is missing required hash, download, or staged-extraction safeguards.")
+        $integrity -notmatch 'ExtractAndPromoteDirectory' -or
+        $integrity -notmatch 'AllowAutoRedirect\s*=\s*false' -or
+        $integrity -notmatch 'MaxPackageDownloadBytes' -or
+        $integrity -notmatch 'RequireHttpsUri\(response\.ResponseUri') {
+        $violations.Add("The package integrity verifier is missing bounded HTTPS download, hash, redirect, or staged-extraction safeguards.")
     }
 }
 
@@ -250,7 +253,7 @@ foreach ($file in $sourceFiles) {
 
 $appInstaller = Get-Content -LiteralPath $appInstallerPath -Raw
 if ($appInstaller -notmatch 'NormalizeSha256\(item\.sha256' -or
-    $appInstaller -notmatch 'VerifyFile\(path, app\.sha256\)' -or
+    $appInstaller -notmatch 'DownloadAndSwapAsync\(app\.name, app\.url, appExePath, app\.sha256\)' -or
     $appInstaller -notmatch 'DownloadVerifiedToTempAsync') {
     $violations.Add("Application catalogs must require SHA-256 and verify all downloaded packages before installation.")
 }
