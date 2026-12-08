@@ -55,6 +55,18 @@ namespace NoteNOW
                     return;
                 }
 
+                // Remote and explicitly supplied local catalogs are merged only after checking
+                // that they cannot target the same installation directory or executable path.
+                var installedNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                var installedExecutables = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                foreach (Apps app in apps)
+                {
+                    if (app == null ||
+                        !installedNames.Add(app.name) ||
+                        !installedExecutables.Add(app.exeName))
+                        throw new InvalidDataException("Combined application catalogs contain duplicate names or executable paths.");
+                }
+
                 var tasks = apps.Select(app => Task.Run(async () =>
                 {
                     // Each app gets its own error so one failed download names itself and doesn't hide the others.
