@@ -197,9 +197,11 @@ namespace NoteNOW
 
             // Fire and forget non-blocking background services
             _ = BackgroundTasks.StartShortcutsSavingAsync(globalDirectory, cts.Token);
-            _ = BackgroundTasks.StartTerminateGFNExplorerShellAsync(cts.Token);
-            _ = BackgroundTasks.StartEacWatcherAsync(cts.Token);
-            _ = BackgroundTasks.StartBrickPreventionAsync(cts.Token);
+
+            // Legacy high-impact behaviors remain disabled:
+            // - never terminate Easy Anti-Cheat or Steam processes;
+            // - never close the default GFN desktop shell before a verified replacement is ready;
+            // - never delete localconfig.vdf to remove Steam launch options.
             // Automatic runtime downloads are disabled until Microsoft packages are pinned to trusted release metadata.
             _ = Task.Run(() => NvidiaManager.EnableRTX());
 
