@@ -75,7 +75,7 @@ namespace NoteNOW
             return p;
         }
 
-        public static void EnableRTX()
+        public static void SetMaximumPerformancePowerMode()
         {
             var initialize = GetDelegate<Del_NvAPI_Initialize>(ID_NvAPI_Initialize);
             int status = initialize();
