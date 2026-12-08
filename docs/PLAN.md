@@ -49,6 +49,8 @@
 - [x] Remove the Easy Anti-Cheat process-termination watcher.
 - [x] Remove Steam launch-option detection that deleted localconfig.vdf and killed Steam.
 - [x] Disable periodic closure of the default GFN desktop shell until a verified replacement is ready.
+- [x] Remove the NVIDIA driver-profile restore-to-defaults call; update only the power-management mode.
+
 
 - [x] Require explicit opt-in before remote application catalogs can auto-launch a process.
 - [x] Make default launch read-only; system customization requires an explicit flag and typed confirmation.
