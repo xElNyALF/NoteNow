@@ -43,7 +43,27 @@ namespace NoteNOW
                 throw new InvalidDataException("Signed catalog envelope is not valid UTF-8.", ex);
             }
 
-            long minimumSequence = SequenceStore.GetMinimumSequence(catalogId);
+            return VerifyParseAndCommit(
+                envelopeJson,
+                catalogId,
+                trustedKeys,
+                SequenceStore,
+                parseAndValidate);
+        }
+
+        internal static T VerifyParseAndCommit<T>(
+            string envelopeJson,
+            string catalogId,
+            System.Collections.Generic.IDictionary<string, string> trustedKeys,
+            NoteManifestSequenceStore sequenceStore,
+            Func<string, T> parseAndValidate) where T : class
+        {
+            if (sequenceStore == null)
+                throw new ArgumentNullException(nameof(sequenceStore));
+            if (parseAndValidate == null)
+                throw new ArgumentNullException(nameof(parseAndValidate));
+
+            long minimumSequence = sequenceStore.GetMinimumSequence(catalogId);
             NoteSignedManifestVerifier.VerifiedManifest verified =
                 NoteSignedManifestVerifier.Verify(envelopeJson, trustedKeys, minimumSequence);
 
@@ -57,13 +77,13 @@ namespace NoteNOW
                 throw new InvalidDataException("Signed catalog payload is not valid UTF-8.", ex);
             }
 
-            // Parse and validate the complete catalog before the accepted sequence is persisted.
+            // Validate the complete catalog before advancing persistent anti-rollback state.
             T catalog = parseAndValidate(payloadJson);
             if (catalog == null)
                 throw new InvalidDataException("Signed catalog parser returned an empty result.");
 
-            SequenceStore.EnsureCanAccept(catalogId, verified);
-            SequenceStore.Commit(catalogId, verified);
+            sequenceStore.EnsureCanAccept(catalogId, verified);
+            sequenceStore.Commit(catalogId, verified);
 
             NoteLogger.Info(
                 "Accepted signed catalog " + catalogId +
@@ -71,6 +91,128 @@ namespace NoteNOW
                 " using key " + verified.KeyId + ".");
 
             return catalog;
+        }
+
+        public static void RunSelfTests()
+        {
+            string testRoot = Path.Combine(Path.GetTempPath(), "NoteNOW-SignedCatalog-" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(testRoot);
+            var store = new NoteManifestSequenceStore(Path.Combine(testRoot, "sequences.json"));
+
+            try
+            {
+                using (var rsa = new System.Security.Cryptography.RSACryptoServiceProvider(2048))
+                {
+                    rsa.PersistKeyInCsp = false;
+                    const string payload = "[\"NoteNOW\"]";
+                    byte[] payloadBytes = StrictUtf8.GetBytes(payload);
+                    byte[] signature = rsa.SignData(
+                        payloadBytes,
+                        System.Security.Cryptography.CryptoConfig.MapNameToOID("SHA256"));
+
+                    var keys = new System.Collections.Generic.Dictionary<string, string>(StringComparer.Ordinal)
+                    {
+                        { "catalog-self-test", rsa.ToXmlString(false) }
+                    };
+
+                    string envelope = CreateTestEnvelope(
+                        "catalog-self-test",
+                        1,
+                        payloadBytes,
+                        signature);
+
+                    var parsed = VerifyParseAndCommit(
+                        envelope,
+                        "catalog-self-test",
+                        keys,
+                        store,
+                        json => Newtonsoft.Json.JsonConvert.DeserializeObject<System.Collections.Generic.List<string>>(json));
+
+                    if (parsed == null || parsed.Count != 1 || parsed[0] != "NoteNOW" ||
+                        store.GetMinimumSequence("catalog-self-test") != 1)
+                        throw new InvalidOperationException("Signed catalog parse-and-commit self-test failed.");
+
+                    string invalidPayload = "{ invalid catalog";
+                    byte[] invalidPayloadBytes = StrictUtf8.GetBytes(invalidPayload);
+                    byte[] invalidSignature = rsa.SignData(
+                        invalidPayloadBytes,
+                        System.Security.Cryptography.CryptoConfig.MapNameToOID("SHA256"));
+                    string invalidEnvelope = CreateTestEnvelope(
+                        "catalog-self-test",
+                        2,
+                        invalidPayloadBytes,
+                        invalidSignature);
+
+                    ExpectRejected(() => VerifyParseAndCommit(
+                        invalidEnvelope,
+                        "catalog-parse-failure",
+                        keys,
+                        store,
+                        json => Newtonsoft.Json.JsonConvert.DeserializeObject<Newtonsoft.Json.Linq.JObject>(json)));
+
+                    if (store.GetMinimumSequence("catalog-parse-failure") != 0)
+                        throw new InvalidOperationException("Invalid catalog parser advanced the manifest sequence.");
+
+                    byte[] tamperedBytes = StrictUtf8.GetBytes("[\"Tampered\"]");
+                    string tamperedEnvelope = CreateTestEnvelope(
+                        "catalog-self-test",
+                        2,
+                        tamperedBytes,
+                        signature);
+
+                    ExpectRejected(() => VerifyParseAndCommit(
+                        tamperedEnvelope,
+                        "catalog-tampered",
+                        keys,
+                        store,
+                        json => Newtonsoft.Json.JsonConvert.DeserializeObject<System.Collections.Generic.List<string>>(json)));
+                }
+            }
+            finally
+            {
+                try
+                {
+                    if (Directory.Exists(testRoot))
+                        Directory.Delete(testRoot, true);
+                }
+                catch { }
+            }
+        }
+
+        private static string CreateTestEnvelope(
+            string keyId,
+            long sequence,
+            byte[] payload,
+            byte[] signature)
+        {
+            var envelope = new Newtonsoft.Json.Linq.JObject
+            {
+                ["schemaVersion"] = 1,
+                ["algorithm"] = "rsa-pkcs1-sha256",
+                ["keyId"] = keyId,
+                ["sequence"] = sequence,
+                ["payload"] = Convert.ToBase64String(payload),
+                ["signature"] = Convert.ToBase64String(signature)
+            };
+
+            return envelope.ToString(Newtonsoft.Json.Formatting.None);
+        }
+
+        private static void ExpectRejected(Action action)
+        {
+            try
+            {
+                action();
+            }
+            catch (Exception ex) when (
+                ex is InvalidDataException ||
+                ex is System.Security.Cryptography.CryptographicException ||
+                ex is InvalidOperationException)
+            {
+                return;
+            }
+
+            throw new InvalidOperationException("Signed catalog accepted invalid or tampered input.");
         }
 
         private static async Task<byte[]> DownloadEnvelopeBytesAsync(string url)
