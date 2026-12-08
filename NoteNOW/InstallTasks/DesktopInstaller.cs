@@ -87,14 +87,10 @@ namespace NoteNOW
             // 3. Fetch and install desktop from remote JSON
             try
             {
-                List<DesktopInfo> desktopInfo;
-                using (var wc = new WebClient())
-                {
-                    string json = await wc.DownloadStringTaskAsync(jsonUrl);
-                    desktopInfo = JsonConvert.DeserializeObject<List<DesktopInfo>>(json);
-                    if (desktopInfo == null)
-                        throw new InvalidDataException("Desktop catalog is empty or invalid.");
-                }
+                List<DesktopInfo> desktopInfo = await NoteSignedManifestCatalog.DownloadAndDeserializeAsync(
+                    jsonUrl,
+                    "desktop-shells",
+                    NoteCatalogValidators.ParseDesktopInfo);
 
                 // Validate the complete catalog before stopping processes or deriving filesystem paths.
                 foreach (DesktopInfo item in desktopInfo)
