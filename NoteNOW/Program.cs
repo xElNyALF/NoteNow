@@ -173,8 +173,9 @@ namespace NoteNOW
             // accidentally manage the same Steam and desktop session at the same time.
             if (!TryAcquireSingleInstance())
             {
-                Console.WriteLine("[!] NoteNOW is already running. Exiting...");
-                await Task.Delay(3000); Environment.Exit(0);
+                Console.Error.WriteLine("[!] Could not acquire the shared-session safety lock. Another compatible app may be running, or the lock could not be checked. No system changes were started.");
+                Environment.ExitCode = 2;
+                return;
             }
 
             await Startup();
@@ -256,9 +257,10 @@ namespace NoteNOW
             {
                 return true; // the previous SalsaNOW crashed without releasing it; this run owns it now
             }
-            catch
+            catch (Exception ex)
             {
-                return true; // can't check: run normally rather than never starting
+                Console.Error.WriteLine("[!] Safety lock check failed: " + ex.Message);
+                return false; // fail closed when session exclusivity is unknown
             }
         }
 
