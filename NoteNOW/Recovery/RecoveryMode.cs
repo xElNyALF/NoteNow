@@ -41,11 +41,11 @@ namespace NoteNOW
                     RestoreShortcuts),
 
                 new MenuOption(
-                    "Install Explorer++",
+                    "Explorer++ (temporarily unavailable: package verification pending)",
                     InstallExplorer),
 
                 new MenuOption(
-                    "Install System Informer",
+                    "System Informer (temporarily unavailable: package verification pending)",
                     InstallSystemInformer),
 
                 new MenuOption(
@@ -158,23 +158,29 @@ namespace NoteNOW
                 {
                     string json = await wc.DownloadStringTaskAsync(jsonUrl);
                     var apps = JsonConvert.DeserializeObject<List<Apps>>(json);
+                    if (apps == null)
+                        throw new InvalidDataException("Recovery application catalog is empty or invalid.");
 
                     foreach (var app in apps)
                     {
+                        if (app == null)
+                            throw new InvalidDataException("Recovery application catalog contains a null entry.");
+
+                        app.name = NoteNowPaths.GetSafeFileName(app.name, "Recovery application name");
+                        app.exeName = NoteNowPaths.GetSafeFileName(app.exeName, "Recovery executable name");
+                        app.fileExtension = (app.fileExtension ?? string.Empty).Trim().ToLowerInvariant();
+                        if (app.fileExtension != "zip" && app.fileExtension != "exe")
+                            throw new InvalidDataException("Unsupported recovery application type for " + app.name + ".");
+
                         string desktopPath = Path.Combine(
                             Environment.GetFolderPath(Environment.SpecialFolder.Desktop),
-                            $"{app.name}.lnk");
+                            app.name + ".lnk");
 
-                        string targetPath;
-
-                        if (app.fileExtension == "zip")
-                        {
-                            targetPath = Path.Combine(globalDirectory, app.name, app.exeName);
-                        }
-                        else
-                        {
-                            targetPath = Path.Combine(globalDirectory, app.exeName);
-                        }
+                        string targetPath = app.fileExtension == "zip"
+                            ? NoteNowPaths.GetSafeChildPath(
+                                NoteNowPaths.GetSafeChildPath(globalDirectory, app.name, "Recovery application directory"),
+                                app.exeName, "Recovery executable path")
+                            : NoteNowPaths.GetSafeChildPath(globalDirectory, app.exeName, "Recovery executable path");
 
                         RestoreDefaultShortcut(
                             globalDirectory,
@@ -254,66 +260,18 @@ namespace NoteNOW
             }
         }
 
-        static async Task InstallExplorer()
+        static Task InstallExplorer()
         {
-            Console.WriteLine("Installing Explorer++...");
-
-            try
-            {
-                string exeDirectory = Path.GetDirectoryName(Process.GetCurrentProcess().MainModule.FileName);
-                string destination = Path.Combine(exeDirectory, "Explorer++.exe");
-
-                using (var wc = new WebClient())
-                {
-                    await wc.DownloadFileTaskAsync(
-                        new Uri(NoteNowEndpoints.ExplorerPlusPlusExecutable),
-                        destination);
-                }
-
-                NoteProcessLauncher.Start(new ProcessStartInfo { FileName = destination });
-
-                NoteLogger.Info("Explorer++ downloaded successfully.");
-            }
-            catch (Exception ex)
-            {
-                NoteLogger.Error(ex.ToString());
-            }
+            Console.WriteLine("Explorer++ installation is disabled until NoteNOW publishes a package with verified integrity metadata.");
+            Thread.Sleep(3000);
+            return Task.CompletedTask;
         }
 
-        static async Task InstallSystemInformer()
+        static Task InstallSystemInformer()
         {
-            Console.WriteLine("Installing System Informer...");
-
-            try
-            {
-                string salsaExeDirectory = Path.GetDirectoryName(Process.GetCurrentProcess().MainModule.FileName);
-                string systemInformerDirectory = Path.Combine(salsaExeDirectory, "System Informer");
-                string systemInformerExePath = Path.Combine(systemInformerDirectory, "SystemInformer.exe");
-
-                string zipPath = Path.Combine(salsaExeDirectory, "System.Informer.zip");
-
-                if(Directory.Exists(systemInformerDirectory))
-                {
-                    Directory.Delete(systemInformerDirectory, true);
-                }
-
-                using (var wc = new WebClient())
-                {
-                    await wc.DownloadFileTaskAsync(
-                        new Uri(NoteNowEndpoints.SystemInformerArchive),
-                        zipPath);
-                }
-
-                SafeZipExtractor.ExtractToDirectory(zipPath, systemInformerDirectory);
-
-                File.Delete(zipPath);
-
-                NoteProcessLauncher.Start(new ProcessStartInfo { FileName = systemInformerExePath });
-            }
-            catch (Exception ex)
-            {
-                NoteLogger.Error(ex.ToString());
-            }
+            Console.WriteLine("System Informer installation is disabled until NoteNOW publishes a package with verified integrity metadata.");
+            Thread.Sleep(3000);
+            return Task.CompletedTask;
         }
 
         private static Task Exit()
