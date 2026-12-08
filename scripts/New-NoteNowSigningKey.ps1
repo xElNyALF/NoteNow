@@ -54,6 +54,13 @@ $rule = [System.Security.AccessControl.FileSystemAccessRule]::new(
 $acl.AddAccessRule($rule)
 Set-Acl -LiteralPath $outputFull -AclObject $acl
 
+# Explicitly protect the private-key file as well, rather than relying only on inheritance.
+$privateAcl = Get-Acl -LiteralPath $privatePath
+$privateAcl.SetAccessRuleProtection($true, $false)
+$privateAcl.SetOwner($identity)
+$privateAcl.AddAccessRule($rule)
+Set-Acl -LiteralPath $privatePath -AclObject $privateAcl
+
 Write-Host "NoteNOW RSA-3072 signing key pair created."
 Write-Host "Public key:  $publicPath"
 Write-Host "Private key: $privatePath"
