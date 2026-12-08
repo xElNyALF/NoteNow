@@ -157,6 +157,57 @@ if ($project -notmatch '<AssemblyName>NoteNOW</AssemblyName>') {
     $violations.Add("AssemblyName must be NoteNOW.")
 }
 
+$integrityPath = Join-Path $sourceRoot "Core\NotePackageIntegrity.cs"
+if (-not (Test-Path -LiteralPath $integrityPath -PathType Leaf) -or
+    $project -notmatch 'Core\\NotePackageIntegrity\.cs') {
+    $violations.Add("The package SHA-256 verifier must be present and included in the project.")
+}
+else {
+    $integrity = Get-Content -LiteralPath $integrityPath -Raw
+    if ($integrity -notmatch 'SHA256\.Create\(' -or
+        $integrity -notmatch 'DownloadVerifiedToTempAsync' -or
+        $integrity -notmatch 'ExtractAndPromoteDirectory') {
+        $violations.Add("The package integrity verifier is missing required hash, download, or staged-extraction safeguards.")
+    }
+}
+
+$modelsPath = Join-Path $sourceRoot "Models\NoteModels.cs"
+$models = Get-Content -LiteralPath $modelsPath -Raw
+if (($models -split 'public string sha256 \{ get; set; \}').Count -lt 4) {
+    $violations.Add("Apps, SilentApps, and DesktopInfo must expose SHA-256 package fields.")
+}
+
+if ($program -notmatch 'NotePackageIntegrity\.RunSelfTests\(' -and
+    (Get-Content -LiteralPath (Join-Path $sourceRoot "Core\SafeZipExtractor.cs") -Raw) -notmatch 'NotePackageIntegrity\.RunSelfTests\(') {
+    $violations.Add("The integrity verifier self-tests must be part of --self-test.")
+}
+
+if ($program -match 'DotNetInstaller\.StartDotNetInstallAsync' -or
+    $project -match 'InstallTasks\\DotNetInstaller\.cs') {
+    $violations.Add("The inherited automatic .NET runtime downloader must remain disabled until package provenance is verified.")
+}
+
+$recoveryPath = Join-Path $sourceRoot "Recovery\RecoveryMode.cs"
+$recovery = Get-Content -LiteralPath $recoveryPath -Raw
+if ($recovery -match 'DownloadFileTaskAsync') {
+    $violations.Add("Recovery mode must not directly download executable or archive payloads without package integrity verification.")
+}
+
+$appInstaller = Get-Content -LiteralPath $appInstallerPath -Raw
+if ($appInstaller -notmatch 'NormalizeSha256\(item\.sha256' -or
+    $appInstaller -notmatch 'VerifyFile\(path, app\.sha256\)' -or
+    $appInstaller -notmatch 'DownloadVerifiedToTempAsync') {
+    $violations.Add("Application catalogs must require SHA-256 and verify all downloaded packages before installation.")
+}
+
+$desktopInstaller = Get-Content -LiteralPath $desktopInstallerPath -Raw
+if ($desktopInstaller -notmatch 'NormalizeSha256\(item\.sha256' -or
+    $desktopInstaller -notmatch 'DownloadVerifiedToTempAsync' -or
+    $desktopInstaller -notmatch 'ExtractAndPromoteDirectory') {
+    $violations.Add("Desktop shell packages must be hash-verified and staged before replacement.")
+}
+
+
 if ($violations.Count -gt 0) {
     $details = "NoteNOW source safety checks failed:" + [Environment]::NewLine + " - " +
         ($violations -join ([Environment]::NewLine + " - "))
