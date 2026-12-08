@@ -296,7 +296,7 @@ namespace NoteNOW
                             {
                                 try { System.IO.File.Delete(verifiedZip); } catch { }
                             }
-                            WriteVersionMarker(versionMarkerFile, versionKey + "|" + app.sha256);
+                            WriteVersionMarker(versionMarkerFile, versionKey);
 
                             if (app.run == "true") StartCatalogApp(app.name, appZipPath);
                         }
