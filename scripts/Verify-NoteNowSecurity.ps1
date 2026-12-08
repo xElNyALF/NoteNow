@@ -186,6 +186,21 @@ else {
     }
 }
 
+$signatureVerifierPath = Join-Path $sourceRoot "Core\NoteSignedManifestVerifier.cs"
+if (-not (Test-Path -LiteralPath $signatureVerifierPath -PathType Leaf) -or
+    $project -notmatch 'Core\\NoteSignedManifestVerifier\.cs') {
+    $violations.Add("The RSA-SHA256 signed manifest verifier must be present and compiled.")
+}
+else {
+    $signatureVerifier = Get-Content -LiteralPath $signatureVerifierPath -Raw
+    $zipSafetySource = Get-Content -LiteralPath (Join-Path $sourceRoot "Core\SafeZipExtractor.cs") -Raw
+    if ($signatureVerifier -notmatch 'VerifyData\(' -or
+        $signatureVerifier -notmatch 'minimumSequence' -or
+        $zipSafetySource -notmatch 'NoteSignedManifestVerifier\.RunSelfTests\(') {
+        $violations.Add("Signed manifest verification, rollback sequence checks, and self-tests must be present.")
+    }
+}
+
 $modelsPath = Join-Path $sourceRoot "Models\NoteModels.cs"
 $models = Get-Content -LiteralPath $modelsPath -Raw
 if (($models -split 'public string sha256 \{ get; set; \}').Count -lt 4) {
