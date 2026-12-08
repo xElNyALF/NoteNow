@@ -203,7 +203,14 @@ namespace NoteNOW
             // - never close the default GFN desktop shell before a verified replacement is ready;
             // - never delete localconfig.vdf to remove Steam launch options.
             // Automatic runtime downloads are disabled until Microsoft packages are pinned to trusted release metadata.
-            _ = Task.Run(() => NvidiaManager.EnableRTX());
+            try
+            {
+                NvidiaManager.SetMaximumPerformancePowerMode();
+            }
+            catch (Exception ex)
+            {
+                NoteLogger.Warn("NVIDIA power-management preference was not changed: " + ex.Message);
+            }
 
             Task installs = Task.WhenAll(
                 DesktopInstaller.DesktopInstallAsync(globalDirectory),
