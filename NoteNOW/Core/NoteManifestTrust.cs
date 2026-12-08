@@ -25,7 +25,11 @@ namespace NoteNOW
 
         public static bool HasPinnedPublicKey
         {
-            get { return PinnedPublicKeys.Count > 0; }
+            get
+            {
+                return !string.IsNullOrWhiteSpace(PinnedKeyId) &&
+                       !string.IsNullOrWhiteSpace(PinnedPublicKeyXml);
+            }
         }
     }
 }
