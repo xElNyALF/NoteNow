@@ -11,9 +11,10 @@ All notable NoteNOW changes are recorded here. This project is still in Phase 0;
 - RSA/SHA-256 signed-manifest verifier and HTTPS-only signed catalog client with key-ID allowlisting.
 - Persistent per-catalog manifest sequence and payload-digest state to reject rollback and sequence reuse with changed content.
 - Self-tests for hash matching, signature verification, manifest tampering, unknown keys, stale sequences, corrupt sequence state, and catalog schema validation.
-- Local RSA-3072 key-generation and signed-manifest creation scripts.
+- Local RSA-3072 key-generation, signed-manifest creation, and public-key pinning scripts.
 - Signed catalog enforcement for app, silent-app, desktop-shell, registry-backup, and recovery metadata.
-- Windows CI checks for source safety, signing-script integration, and catalog validation.
+- Reserved NoteNOW install-path protections for app, desktop-shell, and recovery catalogs.
+- Windows CI checks for source safety, signing-script integration, public-key pinning, and catalog validation.
 
 ### Changed
 - Single-instance session lock now fails closed if the lock cannot be acquired or checked.
