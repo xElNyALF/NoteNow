@@ -255,7 +255,7 @@ namespace NoteNOW
                         string appFolder = NoteNowPaths.GetSafeChildPath(silentAppsPath, app.name, "Silent application directory");
                         string appPath = NoteNowPaths.GetSafeChildPath(silentAppsPath, app.fileName + "." + app.fileExtension, "Silent application path");
                         string appZipPath = NoteNowPaths.GetSafeChildPath(appFolder, app.fileName + "." + app.fileExtension, "Silent archive executable path");
-                        string versionKey = GetVersionKey(app.version);
+                        string versionKey = GetVersionKey(app.version) + "|" + app.sha256;
                         bool isArchive = app.archive == "true";
                         bool isOpenShell = app.name.Equals("Open-Shell", StringComparison.OrdinalIgnoreCase);
 
@@ -405,23 +405,16 @@ namespace NoteNOW
 
         private static bool HasRemoteUpdate(string versionMarkerFile, string versionKey)
         {
-            if (string.IsNullOrEmpty(versionKey))
-                return false;
-
-            if (!TryParseFileVersion(versionKey, out var remoteVersion))
-                return false;
-
-            if (remoteVersion <= BaselineVersion)
+            if (string.IsNullOrWhiteSpace(versionKey))
                 return false;
 
             if (!System.IO.File.Exists(versionMarkerFile))
                 return true;
 
+            // Compare the complete version + digest marker. A package replacement with the
+            // same product version but different bytes must still trigger an update.
             string localText = System.IO.File.ReadAllText(versionMarkerFile).Trim();
-            if (!TryParseFileVersion(localText, out var localVersion))
-                return true;
-
-            return remoteVersion > localVersion;
+            return !string.Equals(localText, versionKey, StringComparison.OrdinalIgnoreCase);
         }
 
         private static void WriteVersionMarker(string versionMarkerFile, string remoteFileName)
