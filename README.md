@@ -59,6 +59,12 @@ Running `NoteNOW.exe` without arguments stays in safe mode and exits without cha
 
 Both commands return without entering the GeForce NOW runtime workflow.
 
+## Package integrity
+
+Application, silent-application, and desktop-shell catalog entries must include a 64-character hexadecimal `sha256` field. NoteNOW checks downloaded bytes before installing them and stages ZIP updates before replacing existing folders. Catalog entries without a valid digest are rejected. Recovery-mode package downloads and automatic .NET runtime downloads are currently disabled.
+
+The compatibility catalogs are not yet signed by NoteNOW. A hash supplied by an unsigned manifest is not sufficient to authenticate the publisher; signed manifests are required before public binary distribution. See [docs/PACKAGE_CATALOG.md](docs/PACKAGE_CATALOG.md).
+
 ## Security
 
 NoteNOW is not ready for general use or distribution. Security-sensitive inherited behavior is being reviewed before any public release. See [docs/SECURITY.md](docs/SECURITY.md).
