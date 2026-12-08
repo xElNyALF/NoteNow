@@ -6,7 +6,7 @@ NoteNOW is an experimental fork and is **not ready for production use or public 
 
 The inherited startup code previously assigned a process-wide `ServicePointManager.ServerCertificateValidationCallback` that accepted every server certificate. That disabled normal TLS certificate validation for .NET networking using the callback.
 
-The callback has been removed from `SalsaNOW/Program.cs` on the `notenow/phase-0` branch. The application now relies on the default .NET / Windows certificate-chain and hostname validation behavior.
+The callback has been removed from `NoteNOW/Program.cs` on the `notenow/phase-0` branch. The application now relies on the default .NET / Windows certificate-chain and hostname validation behavior.
 
 This is a source-level correction. A successful build and runtime test rejecting invalid certificates have **not yet been completed**.
 
