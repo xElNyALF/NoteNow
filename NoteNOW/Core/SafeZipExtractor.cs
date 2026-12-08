@@ -187,6 +187,7 @@ namespace NoteNOW
                 ExpectPathRejected(() => NoteNowPaths.GetSafeChildPath(testRoot, "../escape", "self-test"));
                 NoteNowEndpoints.RequireHttpsUri("https://example.com/package.zip", "self-test");
                 ExpectPathRejected(() => NoteNowEndpoints.RequireHttpsUri("http://example.com/package.zip", "self-test"));
+                NotePackageIntegrity.RunSelfTests();
             }
             finally
             {
