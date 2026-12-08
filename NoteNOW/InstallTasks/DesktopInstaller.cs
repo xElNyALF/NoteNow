@@ -112,7 +112,7 @@ namespace NoteNOW
 
                 // Only close CustomExplorer processes whose executable is inside a NoteNOW-managed desktop folder.
                 string[] managedDesktopDirectories = desktopInfo
-                    .Select(item => NoteNowPaths.GetSafeChildPath(globalDirectory, item.name, "Desktop directory"))
+                    .Select(item => NoteNowPaths.GetSafeInstallDirectoryPath(globalDirectory, item.name, "Desktop directory"))
                     .ToArray();
 
                 var processes = Process.GetProcessesByName("CustomExplorer");
@@ -142,7 +142,7 @@ namespace NoteNOW
 
                 foreach (var desktop in desktopInfo)
                 {
-                    string appDir = NoteNowPaths.GetSafeChildPath(globalDirectory, desktop.name, "Desktop directory");
+                    string appDir = NoteNowPaths.GetSafeInstallDirectoryPath(globalDirectory, desktop.name, "Desktop directory");
                     string versionMarkerFile = Path.Combine(appDir, ".version");
                     string remoteFileName = Path.GetFileName(NoteNowEndpoints.RequireHttpsUri(desktop.url, "Desktop download URL").AbsolutePath);
 
