@@ -242,10 +242,7 @@ namespace NoteNOW
 
                 var tasks = apps.Select(app => Task.Run(async () =>
                 {
-                    using (var webClient = new WebClient())
                     {
-                        webClient.Headers.Add("Cache-Control", "no-cache");
-                        webClient.Headers.Add("Pragma", "no-cache");
 
                         string appFolder = NoteNowPaths.GetSafeChildPath(silentAppsPath, app.name, "Silent application directory");
                         string appPath = NoteNowPaths.GetSafeChildPath(silentAppsPath, app.fileName + "." + app.fileExtension, "Silent application path");
