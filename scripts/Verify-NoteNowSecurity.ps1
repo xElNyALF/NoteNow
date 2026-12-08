@@ -363,11 +363,12 @@ if ($backgroundTasks -match 'StartEacWatcherAsync|StartTerminateGFNExplorerShell
     $violations.Add("Legacy background tasks must not kill anti-cheat / Steam processes, delete Steam config, or close the default GFN shell.")
 }
 
-if ($backgroundTasks -notmatch 'Directory\.Exists\(dotnetRoot\)' -or
-    $backgroundTasks -notmatch 'Directory\.Exists\(powershellRoot\)' -or
+if ($backgroundTasks -notmatch 'File\.Exists\(Path\.Combine\(dotnetRoot, "dotnet\.exe"\)\)' -or
+    $backgroundTasks -notmatch 'Path\.Combine\(powershellRoot, "pwsh\.exe"\)' -or
+    $backgroundTasks -notmatch 'Path\.Combine\(powershellRoot, "powershell\.exe"\)' -or
     $backgroundTasks -notmatch 'string\.IsNullOrWhiteSpace\(processDotnetRoot\)' -or
     $backgroundTasks -notmatch 'string\.IsNullOrWhiteSpace\(processPowerShellRoot\)') {
-    $violations.Add("Environment setup must only add existing NoteNOW directories and must preserve existing DOTNET_ROOT / POWERSHELL_ROOT values.")
+    $violations.Add("Environment setup must require installed .NET / PowerShell executables and preserve existing environment roots.")
 }
 
 $nvidiaSource = Get-Content -LiteralPath (Join-Path $sourceRoot "Nvidia\NvidiaManager.cs") -Raw
