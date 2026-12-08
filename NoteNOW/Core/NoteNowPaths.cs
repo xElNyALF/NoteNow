@@ -14,6 +14,7 @@ namespace NoteNOW
 
         public static string InstallRoot => Root;
         public static string SettingsFile => Path.Combine(Root, "NoteNOWSettings.json");
+        public static string ManifestSequenceStore => Path.Combine(Root, "State", "ManifestSequences.json");
         public static string WaterfoxExecutable => Path.Combine(Root, "Waterfox", "waterfox.exe");
         public static string TranslucentTbDirectory => Path.Combine(Root, "Zxplorer", "TranslucentTB");
         public static string TranslucentTbExecutable => Path.Combine(TranslucentTbDirectory, "TranslucentTB.exe");
