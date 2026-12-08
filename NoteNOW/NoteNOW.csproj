@@ -115,6 +115,7 @@
     <Compile Include="Core\NoteManifestSequenceStore.cs" />
     <Compile Include="Core\NoteManifestTrust.cs" />
     <Compile Include="Core\NoteSignedManifestCatalog.cs" />
+    <Compile Include="Core\NoteCatalogValidators.cs" />
     <Compile Include="Core\SafeZipExtractor.cs" />
     <Compile Include="Core\NoteProcessLauncher.cs" />
     <Compile Include="Core\NoteExecutionPolicy.cs" />
