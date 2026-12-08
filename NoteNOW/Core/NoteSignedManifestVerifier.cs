@@ -199,6 +199,10 @@ namespace NoteNOW
                 string verifiedText = System.Text.Encoding.UTF8.GetString(verified.Payload);
                 if (verified.Sequence != 1 || verified.KeyId != "notenow-self-test" || verifiedText != payloadText)
                     throw new InvalidOperationException("Signed manifest valid-signature self-test failed.");
+                byte[] exposedPayload = verified.Payload;
+                exposedPayload[0] ^= 0x01;
+                if (System.Text.Encoding.UTF8.GetString(verified.Payload) != payloadText)
+                    throw new InvalidOperationException("Verified manifest payload immutability self-test failed.");
 
                 JObject tampered = (JObject)envelope.DeepClone();
                 tampered["payload"] = Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes("{\"catalogVersion\":2}"));
