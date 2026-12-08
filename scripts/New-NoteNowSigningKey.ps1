@@ -26,20 +26,7 @@ if ((Test-Path -LiteralPath $privatePath) -or (Test-Path -LiteralPath $publicPat
     throw "Signing key files already exist. Refusing to overwrite existing key material."
 }
 
-$rsa = [System.Security.Cryptography.RSACryptoServiceProvider]::new(3072)
-try {
-    $rsa.PersistKeyInCsp = $false
-    $privateXml = $rsa.ToXmlString($true)
-    $publicXml = $rsa.ToXmlString($false)
-
-    [System.IO.File]::WriteAllText($privatePath, $privateXml, [System.Text.Encoding]::ASCII)
-    [System.IO.File]::WriteAllText($publicPath, $publicXml, [System.Text.Encoding]::ASCII)
-}
-finally {
-    $rsa.Dispose()
-}
-
-# Restrict the signing directory to the current Windows user.
+# Restrict the directory before writing any private key bytes.
 $identity = [System.Security.Principal.WindowsIdentity]::GetCurrent().User
 $acl = [System.Security.AccessControl.DirectorySecurity]::new()
 $acl.SetAccessRuleProtection($true, $false)
@@ -53,6 +40,19 @@ $rule = [System.Security.AccessControl.FileSystemAccessRule]::new(
 )
 $acl.AddAccessRule($rule)
 Set-Acl -LiteralPath $outputFull -AclObject $acl
+
+$rsa = [System.Security.Cryptography.RSACryptoServiceProvider]::new(3072)
+try {
+    $rsa.PersistKeyInCsp = $false
+    $privateXml = $rsa.ToXmlString($true)
+    $publicXml = $rsa.ToXmlString($false)
+
+    [System.IO.File]::WriteAllText($privatePath, $privateXml, [System.Text.Encoding]::ASCII)
+    [System.IO.File]::WriteAllText($publicPath, $publicXml, [System.Text.Encoding]::ASCII)
+}
+finally {
+    $rsa.Dispose()
+}
 
 # Explicitly protect the private-key file as well, rather than relying only on inheritance.
 $privateAcl = Get-Acl -LiteralPath $privatePath
