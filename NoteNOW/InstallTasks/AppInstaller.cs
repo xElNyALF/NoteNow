@@ -25,6 +25,8 @@ namespace NoteNOW
                 {
                     string json = await wc.DownloadStringTaskAsync(jsonUrl);
                     apps = JsonConvert.DeserializeObject<List<Apps>>(json);
+                    if (apps == null)
+                        throw new InvalidDataException("Application catalog is empty or invalid.");
                 }
 
                 // Load custom apps from local JSON if provided via arguments
@@ -36,6 +38,21 @@ namespace NoteNOW
                         if (customApps != null) apps.AddRange(customApps);
                     }
                     catch (Exception ex) { NoteLogger.Error($"Custom JSON Error: {ex.Message}"); }
+                }
+
+                // Validate catalog metadata before deriving paths or downloading anything.
+                foreach (Apps item in apps)
+                {
+                    if (item == null)
+                        throw new InvalidDataException("Application catalog contains a null entry.");
+
+                    item.name = NoteNowPaths.GetSafeFileName(item.name, "Application name");
+                    item.exeName = NoteNowPaths.GetSafeFileName(item.exeName, "Application executable name");
+                    item.fileExtension = (item.fileExtension ?? string.Empty).Trim().ToLowerInvariant();
+                    if (item.fileExtension != "exe" && item.fileExtension != "zip")
+                        throw new InvalidDataException("Unsupported application extension for " + item.name + ".");
+
+                    item.url = NoteNowEndpoints.RequireHttpsUri(item.url, "Application download URL").AbsoluteUri;
                 }
 
                 // SalsaSteamStartup.exe is installed by SalsaSteamLauncher on every launch, and started only when
@@ -54,10 +71,10 @@ namespace NoteNOW
                         webClient.Headers.Add("Cache-Control", "no-cache");
                         webClient.Headers.Add("Pragma", "no-cache");
 
-                        string desktopPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Desktop), $"{app.name}.lnk");
-                        string appDir = Path.Combine(globalDirectory, app.name);
-                        string appExePath = Path.Combine(globalDirectory, app.exeName);
-                        string appZipExe = Path.Combine(appDir, app.exeName);
+                        string desktopPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Desktop), app.name + ".lnk");
+                        string appDir = NoteNowPaths.GetSafeChildPath(globalDirectory, app.name, "Application directory");
+                        string appExePath = NoteNowPaths.GetSafeChildPath(globalDirectory, app.exeName, "Application executable path");
+                        string appZipExe = NoteNowPaths.GetSafeChildPath(appDir, app.exeName, "Application archive executable path");
                         bool isZip = app.fileExtension == "zip";
                         bool isExe = app.fileExtension == "exe";
 
@@ -89,8 +106,8 @@ namespace NoteNOW
                                 SafeDeleteDirectory(appDir);
 
                             string zipPath = $"{appDir}.zip";
-                            await webClient.DownloadFileTaskAsync(new Uri(app.url), zipPath);
-                            ZipFile.ExtractToDirectory(zipPath, appDir);
+                            await webClient.DownloadFileTaskAsync(NoteNowEndpoints.RequireHttpsUri(app.url, "Application download URL"), zipPath);
+                            SafeZipExtractor.ExtractToDirectory(zipPath, appDir);
                             System.IO.File.Delete(zipPath);
 
                             WriteVersionMarker(versionMarkerFile, versionKey);
@@ -128,7 +145,7 @@ namespace NoteNOW
         internal static async Task<bool> DownloadAndSwapAsync(WebClient webClient, string name, string url, string exePath, Func<string, bool> validate = null)
         {
             string downloaded = exePath + ".download";
-            await webClient.DownloadFileTaskAsync(new Uri(url), downloaded);
+            await webClient.DownloadFileTaskAsync(NoteNowEndpoints.RequireHttpsUri(url, "Download URL"), downloaded);
 
             if (validate != null && !validate(downloaded))
             {
@@ -192,6 +209,29 @@ namespace NoteNOW
                 {
                     string json = await wc.DownloadStringTaskAsync(jsonUrl);
                     apps = JsonConvert.DeserializeObject<List<SilentApps>>(json);
+                    if (apps == null)
+                        throw new InvalidDataException("Silent application catalog is empty or invalid.");
+                }
+
+                // Validate the complete manifest before cleanup so invalid data cannot delete existing files.
+                foreach (SilentApps item in apps)
+                {
+                    if (item == null)
+                        throw new InvalidDataException("Silent application catalog contains a null entry.");
+
+                    item.name = NoteNowPaths.GetSafeFileName(item.name, "Silent application name");
+                    item.fileName = NoteNowPaths.GetSafeFileName(item.fileName, "Silent application file name");
+                    item.fileExtension = (item.fileExtension ?? string.Empty).Trim().ToLowerInvariant();
+                    if (item.fileExtension != "exe" && item.fileExtension != "bat")
+                        throw new InvalidDataException("Unsupported silent application extension for " + item.name + ".");
+                    if (!string.Equals(item.archive, "true", StringComparison.OrdinalIgnoreCase) &&
+                        !string.Equals(item.archive, "false", StringComparison.OrdinalIgnoreCase))
+                        throw new InvalidDataException("Invalid archive flag for " + item.name + ".");
+                    if (!string.Equals(item.run, "true", StringComparison.OrdinalIgnoreCase) &&
+                        !string.Equals(item.run, "false", StringComparison.OrdinalIgnoreCase))
+                        throw new InvalidDataException("Invalid run flag for " + item.name + ".");
+
+                    item.url = NoteNowEndpoints.RequireHttpsUri(item.url, "Silent application download URL").AbsoluteUri;
                 }
 
                 // Clean up folders and files that are no longer present in the JSON definition
@@ -217,9 +257,9 @@ namespace NoteNOW
                         webClient.Headers.Add("Cache-Control", "no-cache");
                         webClient.Headers.Add("Pragma", "no-cache");
 
-                        string appFolder = Path.Combine(silentAppsPath, app.name);
-                        string appPath = Path.Combine(silentAppsPath, $"{app.fileName}.{app.fileExtension}");
-                        string appZipPath = Path.Combine(appFolder, $"{app.fileName}.{app.fileExtension}");
+                        string appFolder = NoteNowPaths.GetSafeChildPath(silentAppsPath, app.name, "Silent application directory");
+                        string appPath = NoteNowPaths.GetSafeChildPath(silentAppsPath, app.fileName + "." + app.fileExtension, "Silent application path");
+                        string appZipPath = NoteNowPaths.GetSafeChildPath(appFolder, app.fileName + "." + app.fileExtension, "Silent archive executable path");
                         string versionKey = GetVersionKey(app.version);
                         bool isArchive = app.archive == "true";
                         bool isOpenShell = app.name.Equals("Open-Shell", StringComparison.OrdinalIgnoreCase);
@@ -253,11 +293,11 @@ namespace NoteNOW
                             if (isOpenShell || hasNewerVersion)
                                 SafeDeleteDirectory(appFolder);
 
-                            string zip = $"{appFolder}.zip";
+                            string zip = NoteNowPaths.GetSafeChildPath(silentAppsPath, app.name + ".zip", "Silent application archive path");
                             if (!Directory.Exists(appFolder)) Directory.CreateDirectory(appFolder);
 
-                            await webClient.DownloadFileTaskAsync(new Uri(app.url), zip);
-                            ZipFile.ExtractToDirectory(zip, appFolder);
+                            await webClient.DownloadFileTaskAsync(NoteNowEndpoints.RequireHttpsUri(app.url, "Application download URL"), zip);
+                            SafeZipExtractor.ExtractToDirectory(zip, appFolder);
                             System.IO.File.Delete(zip);
                             WriteVersionMarker(versionMarkerFile, versionKey);
 
@@ -265,7 +305,7 @@ namespace NoteNOW
                         }
                         else
                         {
-                            await webClient.DownloadFileTaskAsync(new Uri(app.url), appPath);
+                            await webClient.DownloadFileTaskAsync(NoteNowEndpoints.RequireHttpsUri(app.url, "Application download URL"), appPath);
                             WriteVersionMarker(versionMarkerFile, versionKey);
 
                             if (app.run == "true")

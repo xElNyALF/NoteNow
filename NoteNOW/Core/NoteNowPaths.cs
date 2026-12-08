@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 
 namespace NoteNOW
 {
@@ -18,6 +19,66 @@ namespace NoteNOW
         public static string TranslucentTbExecutable => Path.Combine(TranslucentTbDirectory, "TranslucentTB.exe");
         public static string TranslucentTbSettings => Path.Combine(TranslucentTbDirectory, "settings.json");
         public static string PowerShellDirectory => Path.Combine(Root, "SilentApps", "PowerShell");
+
+        public static string GetSafeFileName(string value, string fieldName)
+        {
+            if (string.IsNullOrWhiteSpace(value) || value == "." || value == ".." ||
+                !string.Equals(value, value.Trim(), StringComparison.Ordinal) ||
+                value.EndsWith(".", StringComparison.Ordinal) ||
+                value.EndsWith(" ", StringComparison.Ordinal) ||
+                value.IndexOfAny(new[] { '/', '\\', ':' }) >= 0 ||
+                value.Any(ch => ch < 32 || Path.GetInvalidFileNameChars().Contains(ch)))
+                throw new InvalidDataException(fieldName + " is not a safe Windows file name.");
+
+            string deviceName = value.Split('.')[0];
+            if (IsReservedDeviceName(deviceName))
+                throw new InvalidDataException(fieldName + " uses a reserved Windows device name.");
+
+            return value;
+        }
+
+        public static string GetSafeChildPath(string parentDirectory, string relativePath, string fieldName)
+        {
+            if (string.IsNullOrWhiteSpace(parentDirectory) || string.IsNullOrWhiteSpace(relativePath))
+                throw new InvalidDataException(fieldName + " path is missing.");
+
+            string normalized = relativePath.Replace('\\', '/');
+            if (Path.IsPathRooted(relativePath) || normalized.StartsWith("/", StringComparison.Ordinal) ||
+                normalized.IndexOf(':') >= 0)
+                throw new InvalidDataException(fieldName + " must be a relative path.");
+
+            string[] segments = normalized.Split('/');
+            foreach (string segment in segments)
+                GetSafeFileName(segment, fieldName);
+
+            string root = Path.GetFullPath(parentDirectory)
+                .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+            string rootPrefix = root + Path.DirectorySeparatorChar;
+            string candidate = Path.GetFullPath(Path.Combine(root, normalized.Replace('/', Path.DirectorySeparatorChar)));
+
+            if (!candidate.StartsWith(rootPrefix, StringComparison.OrdinalIgnoreCase))
+                throw new InvalidDataException(fieldName + " escapes its permitted directory.");
+
+            return candidate;
+        }
+
+        private static bool IsReservedDeviceName(string name)
+        {
+            if (name.Equals("CON", StringComparison.OrdinalIgnoreCase) ||
+                name.Equals("PRN", StringComparison.OrdinalIgnoreCase) ||
+                name.Equals("AUX", StringComparison.OrdinalIgnoreCase) ||
+                name.Equals("NUL", StringComparison.OrdinalIgnoreCase))
+                return true;
+
+            for (int i = 1; i <= 9; i++)
+            {
+                if (name.Equals("COM" + i, StringComparison.OrdinalIgnoreCase) ||
+                    name.Equals("LPT" + i, StringComparison.OrdinalIgnoreCase))
+                    return true;
+            }
+
+            return false;
+        }
 
         private static string ResolveInstallRoot()
         {

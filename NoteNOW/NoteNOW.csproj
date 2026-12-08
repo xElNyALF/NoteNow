@@ -116,6 +116,7 @@
     <Compile Include="Core\NativeMethods.cs" />
     <Compile Include="Core\NoteNowPaths.cs" />
     <Compile Include="Core\NoteNowEndpoints.cs" />
+    <Compile Include="Core\SafeZipExtractor.cs" />
     <Compile Include="Core\NoteLogger.cs" />
     <Compile Include="Core\NoteSettings.cs" />
     <Compile Include="InstallTasks\AppInstaller.cs" />

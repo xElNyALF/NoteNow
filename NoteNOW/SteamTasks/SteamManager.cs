@@ -91,7 +91,7 @@ namespace NoteNOW
             if (Directory.Exists(extractRoot))
                 Directory.Delete(extractRoot, true);
             Directory.CreateDirectory(extractRoot);
-            ZipFile.ExtractToDirectory(zipPath, extractRoot);
+            SafeZipExtractor.ExtractToDirectory(zipPath, extractRoot);
 
             string packedUi = Path.Combine(extractRoot, "steamui");
             if (!Directory.Exists(packedUi))

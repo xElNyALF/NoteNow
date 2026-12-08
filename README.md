@@ -46,6 +46,13 @@ NoteNOW uses its own runtime root (`I:\Apps\NoteNOW` on the GFN drive, or `%LOCA
 
 Run `NoteNOW.exe --diagnostics` to print the application version, process architecture, GeForce NOW marker status, available drives, and NoteNOW data path. This mode does not start Steam overlay monitoring, modify files or registry values, or make network requests.
 
+## Validation commands
+
+- `NoteNOW.exe --diagnostics` — read-only environment report.
+- `NoteNOW.exe --self-test` — temporary-file tests for safe ZIP extraction, manifest paths, and HTTPS URLs.
+
+Both commands return without entering the GeForce NOW runtime workflow.
+
 ## Security
 
 NoteNOW is not ready for general use or distribution. Security-sensitive inherited behavior is being reviewed before any public release. See [docs/SECURITY.md](docs/SECURITY.md).

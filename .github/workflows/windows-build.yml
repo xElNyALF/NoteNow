@@ -68,7 +68,7 @@ jobs:
       - name: Run read-only diagnostics smoke test
         shell: pwsh
         run: |
-          $exe = Join-Path $env:GITHUB_WORKSPACE "NoteNOW\\bin\\Release\\NoteNOW.exe"
+          $exe = Join-Path $env:GITHUB_WORKSPACE "NoteNOW\bin\Release\NoteNOW.exe"
           $output = & $exe --diagnostics 2>&1
           $exitCode = $LASTEXITCODE
           $text = $output -join [Environment]::NewLine
@@ -80,11 +80,23 @@ jobs:
             throw "NoteNOW read-only diagnostics did not produce the expected output."
           }
 
+      - name: Run ZIP and manifest safety self-tests
+        shell: pwsh
+        run: |
+          $exe = Join-Path $env:GITHUB_WORKSPACE "NoteNOW\bin\Release\NoteNOW.exe"
+          $output = & $exe --self-test 2>&1
+          $exitCode = $LASTEXITCODE
+          $text = $output -join [Environment]::NewLine
+          Write-Host $text
+          if ($exitCode -ne 0 -or $text -notmatch "SELF-TEST PASSED") {
+            throw "NoteNOW ZIP and manifest safety self-tests failed."
+          }
+
       - name: Generate SHA-256 checksum
         if: success() && startsWith(github.ref, 'refs/heads/notenow/')
         shell: pwsh
         run: |
-          $exe = Join-Path $env:GITHUB_WORKSPACE "NoteNOW\\bin\\Release\\NoteNOW.exe"
+          $exe = Join-Path $env:GITHUB_WORKSPACE "NoteNOW\bin\Release\NoteNOW.exe"
           $hash = (Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash
           "$hash  NoteNOW.exe" | Set-Content -LiteralPath "$exe.sha256" -Encoding ascii
 

@@ -92,17 +92,56 @@ namespace NoteNOW
                 {
                     string json = await wc.DownloadStringTaskAsync(jsonUrl);
                     desktopInfo = JsonConvert.DeserializeObject<List<DesktopInfo>>(json);
+                    if (desktopInfo == null)
+                        throw new InvalidDataException("Desktop catalog is empty or invalid.");
                 }
 
-                // Close existing shells before attempting updates
+                // Validate the complete catalog before stopping processes or deriving filesystem paths.
+                foreach (DesktopInfo item in desktopInfo)
+                {
+                    if (item == null)
+                        throw new InvalidDataException("Desktop catalog contains a null entry.");
+
+                    item.name = NoteNowPaths.GetSafeFileName(item.name, "Desktop name");
+                    item.exeName = NoteNowPaths.GetSafeFileName(item.exeName, "Desktop executable name");
+                    item.url = NoteNowEndpoints.RequireHttpsUri(item.url, "Desktop download URL").AbsoluteUri;
+                }
+
+                // Only close CustomExplorer processes whose executable is inside a NoteNOW-managed desktop folder.
+                string[] managedDesktopDirectories = desktopInfo
+                    .Select(item => NoteNowPaths.GetSafeChildPath(globalDirectory, item.name, "Desktop directory"))
+                    .ToArray();
+
                 var processes = Process.GetProcessesByName("CustomExplorer");
-                foreach (var p in processes) p.Kill();
+                foreach (var process in processes)
+                {
+                    try
+                    {
+                        string imagePath = process.MainModule != null ? process.MainModule.FileName : null;
+                        bool managed = !string.IsNullOrEmpty(imagePath) && managedDesktopDirectories.Any(directory =>
+                            imagePath.StartsWith(directory.TrimEnd('\\') + "\\", StringComparison.OrdinalIgnoreCase));
+
+                        if (managed && !process.HasExited)
+                        {
+                            process.Kill();
+                            process.WaitForExit(3000);
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        NoteLogger.Warn("Could not stop a previous NoteNOW desktop shell: " + ex.Message);
+                    }
+                    finally
+                    {
+                        process.Dispose();
+                    }
+                }
 
                 foreach (var desktop in desktopInfo)
                 {
-                    string appDir = Path.Combine(globalDirectory, desktop.name);
+                    string appDir = NoteNowPaths.GetSafeChildPath(globalDirectory, desktop.name, "Desktop directory");
                     string versionMarkerFile = Path.Combine(appDir, ".version");
-                    string remoteFileName = Path.GetFileName(new Uri(desktop.url).AbsolutePath);
+                    string remoteFileName = Path.GetFileName(NoteNowEndpoints.RequireHttpsUri(desktop.url, "Desktop download URL").AbsolutePath);
 
                     bool needsInstall = !Directory.Exists(appDir) || !File.Exists(versionMarkerFile);
 
@@ -124,10 +163,10 @@ namespace NoteNOW
                         using (var wc = new WebClient())
                         {
                             wc.Headers.Add("Cache-Control", "no-cache");
-                            await wc.DownloadFileTaskAsync(new Uri(desktop.url), zipFile);
+                            await wc.DownloadFileTaskAsync(NoteNowEndpoints.RequireHttpsUri(desktop.url, "Desktop download URL"), zipFile);
                         }
 
-                        ZipFile.ExtractToDirectory(zipFile, appDir);
+                        SafeZipExtractor.ExtractToDirectory(zipFile, appDir);
                         if (File.Exists(zipFile)) File.Delete(zipFile);
 
                         // Save the new version marker
@@ -137,7 +176,7 @@ namespace NoteNOW
                     // Universal Launch Logic
                     if (string.Equals(desktop.run, "true", StringComparison.OrdinalIgnoreCase))
                     {
-                        string exePath = Path.Combine(appDir, desktop.exeName);
+                        string exePath = NoteNowPaths.GetSafeChildPath(appDir, desktop.exeName, "Desktop executable path");
 
                         NoteLogger.Info("Starting desktop app: " + exePath);
                         FinalBackgroundTasks.EnableClassicContextMenu();

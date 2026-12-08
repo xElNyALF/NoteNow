@@ -68,6 +68,25 @@ elseif (-not ($diagnosticsIndex -lt $environmentGuardIndex -and $environmentGuar
     $violations.Add("Diagnostics and GeForce NOW environment checks must precede Steam overlay monitoring.")
 }
 
+$zipExtractorPath = Join-Path $sourceRoot "Core\SafeZipExtractor.cs"
+if (-not (Test-Path -LiteralPath $zipExtractorPath -PathType Leaf)) {
+    $violations.Add("SafeZipExtractor.cs is missing.")
+}
+foreach ($file in $sourceFiles) {
+    $content = Get-Content -LiteralPath $file.FullName -Raw
+    if ($content -match 'ZipFile\.ExtractToDirectory') {
+        $violations.Add("Direct ZIP extraction bypasses SafeZipExtractor: $($file.FullName)")
+    }
+}
+$appInstallerPath = Join-Path $sourceRoot "InstallTasks\AppInstaller.cs"
+$desktopInstallerPath = Join-Path $sourceRoot "InstallTasks\DesktopInstaller.cs"
+foreach ($path in @($appInstallerPath, $desktopInstallerPath)) {
+    $content = Get-Content -LiteralPath $path -Raw
+    if ($content -notmatch 'GetSafeFileName' -or $content -notmatch 'RequireHttpsUri') {
+        $violations.Add("Manifest path / HTTPS validation is missing in $path")
+    }
+}
+
 $project = Get-Content -LiteralPath $projectPath -Raw
 if ($project -notmatch '<RootNamespace>NoteNOW</RootNamespace>') {
     $violations.Add("RootNamespace must be NoteNOW.")

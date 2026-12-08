@@ -1,3 +1,5 @@
+using System;
+
 namespace NoteNOW
 {
     /// <summary>
@@ -22,5 +24,16 @@ namespace NoteNOW
         public const string RecoveryAppsManifest = BaseUrl + "/jsons/apps.json";
         public const string ExplorerPlusPlusExecutable = BaseUrl + "/exes/Explorer%2B%2B.exe";
         public const string SystemInformerArchive = BaseUrl + "/zips/System.Informer.zip";
+        public static Uri RequireHttpsUri(string value, string description)
+        {
+            if (!Uri.TryCreate(value, UriKind.Absolute, out Uri uri) ||
+                !string.Equals(uri.Scheme, Uri.UriSchemeHttps, StringComparison.OrdinalIgnoreCase) ||
+                string.IsNullOrWhiteSpace(uri.Host) ||
+                !string.IsNullOrEmpty(uri.UserInfo) ||
+                !uri.IsDefaultPort)
+                throw new InvalidOperationException(description + " must be an absolute HTTPS URL on the default port.");
+
+            return uri;
+        }
     }
 }

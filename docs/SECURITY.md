@@ -38,6 +38,12 @@ See [EXTERNAL_RESOURCES.md](EXTERNAL_RESOURCES.md) for the initial static endpoi
 
 The `--diagnostics` mode is read-only. The application checks for its GeForce NOW marker before starting the Steam overlay watchers, so launching it outside the supported session does not start those background monitors. CI runs a diagnostics smoke test after building.
 
+## Manifest and archive validation
+
+Application and desktop catalog entries are validated before a filesystem path is derived or an existing install is cleaned up. Download URLs must be absolute HTTPS URLs without user information or custom ports. ZIP extraction is centralized in `SafeZipExtractor`, which rejects path traversal, rooted paths, alternate data streams, symbolic links, duplicate destinations, and oversized archives. The CI workflow executes `--self-test` against valid and intentionally hostile archive examples.
+
+These controls reduce common archive and path-handling risks; they do not authenticate the remote publisher or prove that downloaded binaries are safe.
+
 ## Automated source checks
 
 The Windows CI workflow runs `scripts/Verify-NoteNowSecurity.ps1` before compilation. It checks for regressions such as accept-all TLS callbacks, automatic paste.rs log uploads, legacy install-root references, the old directory manifest, and uncentralized SalsaNOW endpoint URLs.

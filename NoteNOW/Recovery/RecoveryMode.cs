@@ -304,7 +304,7 @@ namespace NoteNOW
                         zipPath);
                 }
 
-                ZipFile.ExtractToDirectory(zipPath, systemInformerDirectory);
+                SafeZipExtractor.ExtractToDirectory(zipPath, systemInformerDirectory);
 
                 File.Delete(zipPath);
 

@@ -35,10 +35,13 @@ namespace NoteNOW
             Console.Title = noteNowTitle;
 
             bool diagnosticsMode = false;
+            bool selfTestMode = false;
             for (int i = 0; i < args.Length; i++)
             {
                 if (args[i].Equals("--diagnostics", StringComparison.OrdinalIgnoreCase))
                     diagnosticsMode = true;
+                if (args[i].Equals("--self-test", StringComparison.OrdinalIgnoreCase))
+                    selfTestMode = true;
 
                 if ((args[i] == "--apps-json" || args[i] == "-a") && i + 1 < args.Length)
                 {
@@ -55,6 +58,22 @@ namespace NoteNOW
             {
                 RunDiagnostics();
                 return;
+            }
+
+            if (selfTestMode)
+            {
+                try
+                {
+                    SafeZipExtractor.RunSelfTests();
+                    Console.WriteLine("SELF-TEST PASSED: ZIP extraction and manifest path validation.");
+                    return;
+                }
+                catch (Exception ex)
+                {
+                    Console.Error.WriteLine("SELF-TEST FAILED: " + ex);
+                    Environment.ExitCode = 1;
+                    return;
+                }
             }
 
             // Reject unsupported environments before starting any process/overlay monitoring.
