@@ -32,10 +32,10 @@ namespace NoteNOW
                 if (item.fileExtension != "exe" && item.fileExtension != "zip")
                     throw new InvalidDataException("Unsupported application extension for " + item.name + ".");
 
-                if (item.fileExtension == "zip")
-                    NoteNowPaths.GetSafeInstallDirectoryPath(NoteNowPaths.InstallRoot, item.name, "Application directory");
-                else
-                    NoteNowPaths.GetSafeInstallRootFilePath(NoteNowPaths.InstallRoot, item.exeName, "Application executable path");
+                // Match every root-level path the installer computes before committing
+                // the signed catalog sequence, regardless of package extension.
+                NoteNowPaths.GetSafeInstallDirectoryPath(NoteNowPaths.InstallRoot, item.name, "Application directory");
+                NoteNowPaths.GetSafeInstallRootFilePath(NoteNowPaths.InstallRoot, item.exeName, "Application executable path");
 
                 item.url = NoteNowEndpoints.RequireHttpsUri(item.url, "Application download URL").AbsoluteUri;
                 item.sha256 = NotePackageIntegrity.NormalizeSha256(item.sha256, "Application package SHA-256");
