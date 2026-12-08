@@ -328,6 +328,29 @@ foreach ($consumer in $catalogConsumers) {
 
 $sequenceStoreSource = Get-Content -LiteralPath (Join-Path $sourceRoot "Core\NoteManifestSequenceStore.cs") -Raw
 $zipSafetySource = Get-Content -LiteralPath (Join-Path $sourceRoot "Core\SafeZipExtractor.cs") -Raw
+
+$pathsSource = Get-Content -LiteralPath (Join-Path $sourceRoot "Core\NoteNowPaths.cs") -Raw
+if ($pathsSource -notmatch 'ReservedInstallEntries' -or
+    $pathsSource -notmatch 'GetSafeInstallDirectoryPath' -or
+    $pathsSource -notmatch 'GetSafeInstallRootFilePath' -or
+    $zipSafetySource -notmatch 'GetSafeInstallDirectoryPath\(testRoot, "State"' -or
+    $zipSafetySource -notmatch 'GetSafeInstallRootFilePath\(testRoot, "NoteNOW\.exe"') {
+    $violations.Add("Reserved NoteNOW root paths must be rejected and covered by --self-test.")
+}
+
+$installPathConsumers = @(
+    @{ Path = $appInstallerPath; Required = @('GetSafeInstallDirectoryPath\(globalDirectory, app\.name', 'GetSafeInstallRootFilePath\(globalDirectory, app\.exeName') },
+    @{ Path = $desktopInstallerPath; Required = @('GetSafeInstallDirectoryPath\(globalDirectory, desktop\.name') },
+    @{ Path = $recoveryPath; Required = @('GetSafeInstallDirectoryPath\(globalDirectory, app\.name', 'GetSafeInstallRootFilePath\(globalDirectory, app\.exeName') }
+)
+foreach ($consumer in $installPathConsumers) {
+    $content = Get-Content -LiteralPath $consumer.Path -Raw
+    foreach ($pattern in $consumer.Required) {
+        if ($content -notmatch $pattern) {
+            $violations.Add("Catalog installer does not protect reserved NoteNOW paths: $($consumer.Path)")
+        }
+    }
+}
 if ($catalogClient -notmatch 'parseAndValidate\(payloadJson\)' -or
     $catalogClient -notmatch 'SequenceStore\.Commit\(' -or
     $zipSafetySource -notmatch 'NoteSignedManifestCatalog\.RunSelfTests\(' -or
