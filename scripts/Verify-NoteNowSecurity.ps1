@@ -360,8 +360,9 @@ if ($catalogClient -notmatch 'parseAndValidate\(payloadJson\)' -or
 
 $keyGeneratorPath = Join-Path $repoRoot "scripts\New-NoteNowSigningKey.ps1"
 $manifestSignerPath = Join-Path $repoRoot "scripts\New-NoteNowSignedManifest.ps1"
+$publicKeyPinPath = Join-Path $repoRoot "scripts\Pin-NoteNowPublicKey.ps1"
 $signingTestPath = Join-Path $repoRoot "scripts\Test-NoteNowSigningTools.ps1"
-foreach ($scriptPath in @($keyGeneratorPath, $manifestSignerPath, $signingTestPath)) {
+foreach ($scriptPath in @($keyGeneratorPath, $manifestSignerPath, $publicKeyPinPath, $signingTestPath)) {
     if (-not (Test-Path -LiteralPath $scriptPath -PathType Leaf)) {
         $violations.Add("Required manifest signing script is missing: $scriptPath")
         continue
@@ -392,6 +393,20 @@ if ($manifestSigner -notmatch 'SignData\(\$payload' -or
     $manifestSigner -notmatch 'NOTENOW_SIGNING_PRIVATE_KEY' -or
     $manifestSigner -notmatch 'Private key files must be stored outside the NoteNOW repository') {
     $violations.Add("Manifest signing must use the protected private-key input and preserve private-key separation.")
+}
+
+$publicKeyPin = Get-Content -LiteralPath $publicKeyPinPath -Raw
+if ($publicKeyPin -notmatch 'ToXmlString\(\$false\)' -or
+    $publicKeyPin -notmatch 'Private RSA key material' -or
+    $publicKeyPin -notmatch 'PinnedPublicKeyXml') {
+    $violations.Add("Public-key pinning must export only public XML and reject private-key material.")
+}
+
+$signingTest = Get-Content -LiteralPath $signingTestPath -Raw
+if ($signingTest -notmatch 'Pin-NoteNowPublicKey\.ps1' -or
+    $signingTest -notmatch 'privateKeyRejected' -or
+    $signingTest -notmatch 'ci-pinned-key') {
+    $violations.Add("Signing integration tests must cover public-key pinning and private-key rejection.")
 }
 
 
