@@ -201,6 +201,22 @@ else {
     }
 }
 
+$sequenceStorePath = Join-Path $sourceRoot "Core\NoteManifestSequenceStore.cs"
+$zipSafetySource = Get-Content -LiteralPath (Join-Path $sourceRoot "Core\SafeZipExtractor.cs") -Raw
+if (-not (Test-Path -LiteralPath $sequenceStorePath -PathType Leaf) -or
+    $project -notmatch 'Core\\NoteManifestSequenceStore\.cs') {
+    $violations.Add("Persistent manifest sequence state must be present and compiled.")
+}
+else {
+    $sequenceStore = Get-Content -LiteralPath $sequenceStorePath -Raw
+    if ($sequenceStore -notmatch 'EnsureCanAccept\(' -or
+        $sequenceStore -notmatch 'GetMinimumSequence\(' -or
+        $sequenceStore -notmatch 'WriteStateAtomically' -or
+        $zipSafetySource -notmatch 'NoteManifestSequenceStore\.RunSelfTests\(') {
+        $violations.Add("Manifest sequence persistence, rollback checks, and self-tests must be present.")
+    }
+}
+
 $modelsPath = Join-Path $sourceRoot "Models\NoteModels.cs"
 $models = Get-Content -LiteralPath $modelsPath -Raw
 if (($models -split 'public string sha256 \{ get; set; \}').Count -lt 4) {
