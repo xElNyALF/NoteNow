@@ -77,10 +77,7 @@ namespace NoteNOW
                     // Each app gets its own error so one failed download names itself and doesn't hide the others.
                     try
                     {
-                    using (var webClient = new WebClient())
                     {
-                        webClient.Headers.Add("Cache-Control", "no-cache");
-                        webClient.Headers.Add("Pragma", "no-cache");
 
                         string desktopPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Desktop), app.name + ".lnk");
                         string appDir = NoteNowPaths.GetSafeInstallDirectoryPath(globalDirectory, app.name, "Application directory");
