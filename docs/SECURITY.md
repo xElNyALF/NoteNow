@@ -54,7 +54,11 @@ Every app, silent-app, and desktop-shell catalog entry must now provide a 64-cha
 
 The automatic cleanup pass that deleted files absent from a remote silent-app catalog has been removed. Recovery-mode downloads of Explorer++ and System Informer are disabled until they can use the same verified package pipeline. The inherited automatic .NET runtime downloader is excluded from the active build.
 
-**Trust boundary:** a SHA-256 value from the same unsigned server as the package is not publisher authentication. It detects accidental corruption and mismatched downloads, but a compromised manifest host could replace both the package and its digest. Before public binary distribution, NoteNOW needs an authenticated manifest (for example, a signed manifest verified with a public key embedded in the application) and a controlled key-rotation/revocation plan.
+**Trust boundary:** a SHA-256 value from the same unsigned server as the package is not publisher authentication. It detects accidental corruption and mismatched downloads, but a compromised manifest host could replace both the package and its digest.
+
+A generic RSA/SHA-256 envelope verifier is implemented and self-tested in `Core/NoteSignedManifestVerifier.cs`. It uses a public-key allowlist supplied by the application, rejects unknown keys, and enforces a sequence floor. However, it is **not yet wired into the active installers**, and no production signing key is configured. The current app and desktop catalogs remain unsigned compatibility manifests.
+
+Before public binary distribution, every installer must consume only signature-verified manifests, the production public key must be pinned, and key rotation, revocation, persistent anti-rollback state, and release provenance must be tested.
 
 Legacy catalogs without a valid `sha256` field fail closed. There is no automatic fallback to unverified downloads.
 
