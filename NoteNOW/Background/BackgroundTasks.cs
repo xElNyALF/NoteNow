@@ -381,15 +381,21 @@ namespace NoteNOW
         {
             try
             {
-                NoteLogger.Info("Setting up environment variables...");
-
                 string dotnetRoot = Path.Combine(
                     Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
                     "Microsoft",
                     "dotnet");
-
                 string powershellRoot = NoteNowPaths.PowerShellDirectory;
 
+                bool hasDotnet = Directory.Exists(dotnetRoot);
+                bool hasPowerShell = Directory.Exists(powershellRoot);
+                if (!hasDotnet && !hasPowerShell)
+                {
+                    NoteLogger.Info("Environment setup skipped: no NoteNOW-managed .NET or PowerShell directory exists.");
+                    return;
+                }
+
+                bool registryChanged = false;
                 using (RegistryKey key = Registry.CurrentUser.CreateSubKey("Environment"))
                 {
                     if (key == null)
@@ -398,50 +404,79 @@ namespace NoteNOW
                         return;
                     }
 
-                    key.SetValue("DOTNET_ROOT", dotnetRoot, RegistryValueKind.String);
-                    key.SetValue("POWERSHELL_ROOT", powershellRoot, RegistryValueKind.String);
+                    // Preserve existing user-defined roots. Only fill missing values when the
+                    // corresponding target directory actually exists.
+                    if (hasDotnet && string.IsNullOrWhiteSpace(key.GetValue("DOTNET_ROOT", null) as string))
+                    {
+                        key.SetValue("DOTNET_ROOT", dotnetRoot, RegistryValueKind.String);
+                        registryChanged = true;
+                    }
+                    else if (!hasDotnet)
+                        NoteLogger.Info("DOTNET_ROOT was not changed because the NoteNOW runtime directory is absent.");
 
-                    string path = key.GetValue("Path", "").ToString();
-                    path = AddPathIfMissing(path, dotnetRoot);
-                    path = AddPathIfMissing(path, powershellRoot);
+                    if (hasPowerShell && string.IsNullOrWhiteSpace(key.GetValue("POWERSHELL_ROOT", null) as string))
+                    {
+                        key.SetValue("POWERSHELL_ROOT", powershellRoot, RegistryValueKind.String);
+                        registryChanged = true;
+                    }
+                    else if (!hasPowerShell)
+                        NoteLogger.Info("POWERSHELL_ROOT was not changed because the NoteNOW PowerShell directory is absent.");
 
-                    key.SetValue("Path", path, RegistryValueKind.ExpandString);
-                    key.Flush();
+                    string path = key.GetValue("Path", "") as string ?? string.Empty;
+                    string updatedPath = path;
+                    if (hasDotnet)
+                        updatedPath = AddPathIfMissing(updatedPath, dotnetRoot);
+                    if (hasPowerShell)
+                        updatedPath = AddPathIfMissing(updatedPath, powershellRoot);
+
+                    if (!string.Equals(path, updatedPath, StringComparison.OrdinalIgnoreCase))
+                    {
+                        key.SetValue("Path", updatedPath, RegistryValueKind.ExpandString);
+                        registryChanged = true;
+                    }
+
+                    if (registryChanged)
+                        key.Flush();
                 }
 
-                NoteLogger.Info("Registry updated.");
+                if (hasDotnet && string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("DOTNET_ROOT")))
+                    Environment.SetEnvironmentVariable("DOTNET_ROOT", dotnetRoot);
+                if (hasPowerShell && string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("POWERSHELL_ROOT")))
+                    Environment.SetEnvironmentVariable("POWERSHELL_ROOT", powershellRoot);
 
-                Environment.SetEnvironmentVariable("DOTNET_ROOT", dotnetRoot);
-                Environment.SetEnvironmentVariable("POWERSHELL_ROOT", powershellRoot);
+                string currentPath = Environment.GetEnvironmentVariable("PATH") ?? string.Empty;
+                string updatedCurrentPath = currentPath;
+                if (hasDotnet)
+                    updatedCurrentPath = AddPathIfMissing(updatedCurrentPath, dotnetRoot);
+                if (hasPowerShell)
+                    updatedCurrentPath = AddPathIfMissing(updatedCurrentPath, powershellRoot);
+                if (!string.Equals(currentPath, updatedCurrentPath, StringComparison.OrdinalIgnoreCase))
+                    Environment.SetEnvironmentVariable("PATH", updatedCurrentPath);
 
-                string currentPath = Environment.GetEnvironmentVariable("PATH") ?? "";
-                currentPath = AddPathIfMissing(currentPath, dotnetRoot);
-                currentPath = AddPathIfMissing(currentPath, powershellRoot);
-
-                Environment.SetEnvironmentVariable("PATH", currentPath);
-
-                NoteLogger.Info("Current process environment updated.");
-
-                IntPtr result;
-                NativeMethods.SendMessageTimeout(
-                    (IntPtr)NativeMethods.HWND_BROADCAST,
-                    NativeMethods.WM_SETTINGCHANGE,
-                    IntPtr.Zero,
-                    "Environment",
-                    NativeMethods.SMTO_ABORTIFHUNG,
-                    5000,
-                    out result);
-
-                NoteLogger.Info("Environment change broadcast sent.");
+                if (registryChanged)
+                {
+                    IntPtr result;
+                    NativeMethods.SendMessageTimeout(
+                        (IntPtr)NativeMethods.HWND_BROADCAST,
+                        NativeMethods.WM_SETTINGCHANGE,
+                        IntPtr.Zero,
+                        "Environment",
+                        NativeMethods.SMTO_ABORTIFHUNG,
+                        5000,
+                        out result);
+                    NoteLogger.Info("Available NoteNOW environment paths were registered.");
+                }
+                else
+                    NoteLogger.Info("No environment changes were required.");
 
                 using (RegistryKey verify = Registry.CurrentUser.OpenSubKey("Environment"))
                 {
-                    NoteLogger.Info("Verification:");
-                    NoteLogger.Info("DOTNET_ROOT = " + verify.GetValue("DOTNET_ROOT", ""));
-                    NoteLogger.Info("POWERSHELL_ROOT = " + verify.GetValue("POWERSHELL_ROOT", ""));
+                    if (verify != null)
+                    {
+                        NoteLogger.Info("DOTNET_ROOT = " + verify.GetValue("DOTNET_ROOT", ""));
+                        NoteLogger.Info("POWERSHELL_ROOT = " + verify.GetValue("POWERSHELL_ROOT", ""));
+                    }
                 }
-
-                NoteLogger.Info("Environment setup complete.");
             }
             catch (Exception ex)
             {
