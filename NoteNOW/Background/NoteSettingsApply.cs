@@ -1014,7 +1014,7 @@ namespace NoteNOW
 
         private static bool TryApplyUserFtaBatch(string setUserFta, List<KeyValuePair<string, string>> associations)
         {
-            string configFile = Path.Combine(Path.GetTempPath(), "SalsaNOW-fta-" + Guid.NewGuid().ToString("N") + ".txt");
+            string configFile = Path.Combine(Path.GetTempPath(), "NoteNOW-fta-" + Guid.NewGuid().ToString("N") + ".txt");
             try
             {
                 var lines = new string[associations.Count];
