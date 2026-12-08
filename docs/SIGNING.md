@@ -1,6 +1,6 @@
 # NoteNOW manifest signing setup
 
-The application contains a generic RSA/SHA-256 signed-manifest verifier, but the live installers do not yet consume signed envelopes. This document describes the release-key setup needed before that integration can be enabled.
+The signed-manifest verifier is now connected to the app, silent-app, desktop-shell, registry-backup, and recovery catalog consumers. The compiled public-key allowlist is intentionally empty, so remote catalog operations fail closed until the maintainer generates a key pair, reviews the public key, pins it in NoteManifestTrust.cs, and publishes envelopes signed by the corresponding private key.
 
 ## 1. Generate a key pair locally
 
@@ -55,7 +55,7 @@ The application never trusts a public key included in the downloaded envelope. I
 
 The public XML can be added to the application trust store after review. The private XML must remain outside Git.
 
-The verifier accepts a caller-supplied dictionary of key IDs and public keys and checks a sequence floor. NoteManifestSequenceStore now persists the highest accepted sequence and payload digest per catalog, allows idempotent re-reads of the exact same manifest, and rejects rollbacks or a different payload reusing the same sequence. Its self-tests cover persistence, tampering, stale sequences, and corrupt state. However, current installers are not yet wired to call the verifier and sequence store. Do not treat signed-manifest support as active until that integration is complete.
+The compiled NoteManifestTrust allowlist is the only source of trusted public keys; the client does not accept a key from the downloaded envelope. The verifier rejects unknown keys and validates signatures. NoteManifestSequenceStore persists each catalog's accepted sequence and payload digest, allows idempotent re-reads of the exact same manifest, and rejects rollback or changed content reusing a sequence. The client commits the sequence only after the catalog schema parser succeeds. The full flow is exercised by CI, but remote catalogs remain disabled until the production key is pinned.
 
 ## 5. Key lifecycle
 
@@ -63,7 +63,7 @@ Before production use, document:
 - Who controls the private key and who can access the Actions secret.
 - How key rotation adds a new public key before removing the old one.
 - How a compromised key is revoked.
-- How the application stores and checks the highest accepted sequence to prevent rollback.
+- How the application stores and checks the highest accepted sequence to prevent rollback. The local file is not a defense against a local administrator deleting it.
 - How releases are reviewed and tied to source commits and package hashes.
 
 A valid signature proves the manifest was signed by a trusted private key. Package SHA-256 verification is still required to bind each downloaded file to the signed manifest.
