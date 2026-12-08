@@ -10,6 +10,7 @@ namespace NoteNOW
         public string exeName { get; set; }
         public string run { get; set; }
         public string url { get; set; }
+        public string sha256 { get; set; }
         public string version { get; set; } = "1.0.0";
     }
 
@@ -21,6 +22,7 @@ namespace NoteNOW
         public string archive { get; set; }
         public string run { get; set; }
         public string url { get; set; }
+        public string sha256 { get; set; }
         public string version { get; set; } = "1.0.0";
     }
 
@@ -32,6 +34,7 @@ namespace NoteNOW
         public string zipConfig { get; set; }
         public string run { get; set; }
         public string url { get; set; }
+        public string sha256 { get; set; }
     }
 
     public class BingPhotoOfTheDay
