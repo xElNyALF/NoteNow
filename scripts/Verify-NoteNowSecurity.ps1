@@ -55,6 +55,21 @@ foreach ($file in $sourceFiles) {
     }
 }
 
+$legacyUiBranding = @(
+    'MessageBox\.Show\([^\r\n]*"SalsaNOW"',
+    'WelcomeTitle\s*=\s*"SalsaNOW"',
+    'SalsaNOWWelcome\.shown',
+    'SalsaNOW-fta-'
+)
+foreach ($file in $sourceFiles) {
+    $content = Get-Content -LiteralPath $file.FullName -Raw
+    foreach ($pattern in $legacyUiBranding) {
+        if ($content -match $pattern) {
+            $violations.Add("Legacy SalsaNOW UI/temp-file branding remains in $($file.FullName)")
+        }
+    }
+}
+
 $programPath = Join-Path $sourceRoot "Program.cs"
 $program = Get-Content -LiteralPath $programPath -Raw
 if ($program -match 'catch\s*\{\s*return\s+true\s*;') {
