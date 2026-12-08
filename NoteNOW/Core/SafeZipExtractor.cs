@@ -188,6 +188,7 @@ namespace NoteNOW
                 NoteNowEndpoints.RequireHttpsUri("https://example.com/package.zip", "self-test");
                 ExpectPathRejected(() => NoteNowEndpoints.RequireHttpsUri("http://example.com/package.zip", "self-test"));
                 NotePackageIntegrity.RunSelfTests();
+                NoteSignedManifestVerifier.RunSelfTests();
             }
             finally
             {
