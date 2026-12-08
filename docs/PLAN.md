@@ -23,17 +23,20 @@
 - [x] Remove automatic deletion of silent-app files based on a remote catalog.
 - [x] Disable recovery payload downloads and the inherited automatic .NET runtime downloader pending verified package provenance.
 - [x] Add SHA-256 known-answer and mismatch self-tests to `--self-test`.
+- [x] Test signing, public-key pinning, and private-key rejection in the Windows CI integration test.
+- [x] Reject catalog paths that collide with reserved NoteNOW installation directories or files.
 - [x] Implement a generic RSA/SHA-256 signed-manifest verifier with key-ID allowlisting and sequence-floor checks.
 - [x] Add signed-manifest tests for valid signatures, tampering, unknown keys, and stale sequence values.
 - [x] Add a local RSA-3072 key generator that writes outside the repository and restricts private-key ACLs.
 - [x] Add an RSA/SHA-256 manifest-signing script that accepts a local key file or protected Actions secret.
+- [x] Add a public-key pinning script that accepts only public RSA XML and rejects private key material.
 - [x] Parse and audit the signing scripts in Windows CI.
 - [x] Persist each catalog's accepted manifest sequence and payload digest atomically.
 - [x] Reject older manifest sequences and changed payloads that reuse an accepted sequence.
 - [x] Test state persistence, idempotent replay, rollback rejection, and corrupt state handling.
 
 
-- [ ] Generate and pin the NoteNOW production public key; keep its private key outside the repository.
+- [ ] Generate and pin the NoteNOW production public key; keep its private key outside the repository. Remote catalogs remain disabled until this is done.
 - [x] Connect signed-manifest verification to app, silent-app, desktop-shell, registry-backup, and recovery catalog consumers.
 - [x] Persist per-catalog manifest sequence and payload digests across application restarts.
 - [x] Validate catalog schemas before committing their accepted sequence.
