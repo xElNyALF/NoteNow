@@ -401,7 +401,7 @@ namespace NoteNOW
 
         private static void ShowFirstRunNotice(string globalDirectory)
         {
-            string marker = Path.Combine(globalDirectory, "SalsaNOWWelcome.shown");
+            string marker = Path.Combine(globalDirectory, "NoteNOWWelcome.shown");
             if (File.Exists(marker))
                 return;
 
