@@ -387,8 +387,10 @@ namespace NoteNOW
                     "dotnet");
                 string powershellRoot = NoteNowPaths.PowerShellDirectory;
 
-                bool hasDotnet = Directory.Exists(dotnetRoot);
-                bool hasPowerShell = Directory.Exists(powershellRoot);
+                bool hasDotnet = File.Exists(Path.Combine(dotnetRoot, "dotnet.exe"));
+                bool hasPowerShell =
+                    File.Exists(Path.Combine(powershellRoot, "pwsh.exe")) ||
+                    File.Exists(Path.Combine(powershellRoot, "powershell.exe"));
                 string processDotnetRoot = Environment.GetEnvironmentVariable("DOTNET_ROOT") ?? string.Empty;
                 string processPowerShellRoot = Environment.GetEnvironmentVariable("POWERSHELL_ROOT") ?? string.Empty;
                 if (!hasDotnet && !hasPowerShell)
