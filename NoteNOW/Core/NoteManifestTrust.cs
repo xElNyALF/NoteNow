@@ -9,17 +9,18 @@ namespace NoteNOW
     /// </summary>
     internal static class NoteManifestTrust
     {
-        private static readonly Dictionary<string, string> PinnedPublicKeys =
-            new Dictionary<string, string>(StringComparer.Ordinal)
-            {
-                // Production release key is intentionally not configured yet.
-                // Add the reviewed public XML here after the owner generates and
-                // verifies the release key pair. Never add private key material.
-            };
+        // Set these only from a reviewed public-key file. Never put private XML here.
+        private const string PinnedKeyId = "";
+        private const string PinnedPublicKeyXml = "";
 
         public static IDictionary<string, string> GetPinnedPublicKeys()
         {
-            return new Dictionary<string, string>(PinnedPublicKeys, StringComparer.Ordinal);
+            var keys = new Dictionary<string, string>(StringComparer.Ordinal);
+            if (!string.IsNullOrWhiteSpace(PinnedKeyId) &&
+                !string.IsNullOrWhiteSpace(PinnedPublicKeyXml))
+                keys.Add(PinnedKeyId, PinnedPublicKeyXml);
+
+            return keys;
         }
 
         public static bool HasPinnedPublicKey
