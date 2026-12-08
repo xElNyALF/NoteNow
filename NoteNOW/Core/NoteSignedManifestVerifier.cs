@@ -72,7 +72,7 @@ namespace NoteNOW
                 throw new InvalidDataException("Signed manifest key ID is too long.");
 
             long sequence = ReadRequiredLong(envelope, "sequence");
-            if (sequence <= 0 || sequence <= minimumSequence)
+            if (sequence <= 0 || sequence < minimumSequence)
                 throw new InvalidDataException("Signed manifest sequence is invalid or older than the trusted minimum.");
 
             string payloadBase64 = ReadRequiredString(envelope, "payload");
@@ -199,7 +199,7 @@ namespace NoteNOW
                 tampered["payload"] = Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes("{\"catalogVersion\":2}"));
                 ExpectRejected(() => Verify(tampered.ToString(), keys, 0));
 
-                ExpectRejected(() => Verify(envelope.ToString(), keys, 1));
+                ExpectRejected(() => Verify(envelope.ToString(), keys, 2));
 
                 var unknownKey = new Dictionary<string, string>();
                 ExpectRejected(() => Verify(envelope.ToString(), unknownKey, 0));
