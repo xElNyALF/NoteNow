@@ -185,6 +185,10 @@ namespace NoteNOW
                 NoteNowPaths.GetSafeFileName("safe-name.exe", "self-test");
                 ExpectPathRejected(() => NoteNowPaths.GetSafeFileName("..", "self-test"));
                 ExpectPathRejected(() => NoteNowPaths.GetSafeChildPath(testRoot, "../escape", "self-test"));
+                ExpectPathRejected(() => NoteNowPaths.GetSafeInstallDirectoryPath(testRoot, "State", "self-test"));
+                ExpectPathRejected(() => NoteNowPaths.GetSafeInstallDirectoryPath(testRoot, "SilentApps", "self-test"));
+                ExpectPathRejected(() => NoteNowPaths.GetSafeInstallRootFilePath(testRoot, "NoteNOW.exe", "self-test"));
+                ExpectPathRejected(() => NoteNowPaths.GetSafeInstallRootFilePath(testRoot, "NoteNOWSettings.json", "self-test"));
                 NoteNowEndpoints.RequireHttpsUri("https://example.com/package.zip", "self-test");
                 ExpectPathRejected(() => NoteNowEndpoints.RequireHttpsUri("http://example.com/package.zip", "self-test"));
                 NotePackageIntegrity.RunSelfTests();
