@@ -1,13 +1,10 @@
 using Newtonsoft.Json;
-using Newtonsoft.Json.Linq;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
-using System.Globalization;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
-using System.Net;
 using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 
@@ -173,11 +170,7 @@ namespace NoteNOW
                 }
 
                 if (NoteSettings.BingWallpaperEnabled)
-                {
-                    string bingWallpaper = await DownloadBingWallpaper(userWallpaperDir);
-                    if (bingWallpaper != null)
-                        wallpaper = bingWallpaper;
-                }
+                    NoteLogger.Warn("Bing wallpaper downloads are temporarily disabled until NoteNOW adds a bounded, verified asset pipeline.");
             }
             catch (Exception ex) { NoteLogger.Error(ex.ToString()); }
 
@@ -577,42 +570,5 @@ namespace NoteNOW
             }
         }
 
-        // Fetches the UHD Bing Photo of the Day. The caller applies it after the desktop is ready.
-        private static async Task<string> DownloadBingWallpaper(string dir)
-        {
-            try
-            {
-                using (var wc = new WebClient())
-                {
-                    string market = CultureInfo.CurrentUICulture.Name;
-                    if (string.IsNullOrWhiteSpace(market))
-                        market = "en-US";
-                    string json = await wc.DownloadStringTaskAsync("https://www.bing.com/HPImageArchive.aspx?format=js&idx=0&n=1&mkt=" + market);
-                    var url = JObject.Parse(json)["images"][0]["urlbase"].ToString();
-                    string path = Path.Combine(dir, "wallpaper.jpg");
-                    await DownloadWallpaperFile(wc, new Uri("https://www.bing.com" + url + "_UHD.jpg"), path);
-                    return path;
-                }
-            }
-            catch
-            {
-                return null;
-            }
-        }
-
-        // Downloads to a temp file first so a failed download can't replace a good wallpaper.
-        private static async Task DownloadWallpaperFile(WebClient wc, Uri uri, string path)
-        {
-            string tempPath = path + ".tmp";
-            try
-            {
-                await wc.DownloadFileTaskAsync(uri, tempPath);
-                File.Copy(tempPath, path, true);
-            }
-            finally
-            {
-                if (File.Exists(tempPath)) File.Delete(tempPath);
-            }
-        }
     }
 }
