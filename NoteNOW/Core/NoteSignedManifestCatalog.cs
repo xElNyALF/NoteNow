@@ -206,6 +206,7 @@ namespace NoteNOW
             }
             catch (Exception ex) when (
                 ex is InvalidDataException ||
+                ex is Newtonsoft.Json.JsonException ||
                 ex is System.Security.Cryptography.CryptographicException ||
                 ex is InvalidOperationException)
             {
