@@ -38,6 +38,40 @@ namespace NoteNOW
             return value;
         }
 
+        private static readonly string[] ReservedInstallEntries =
+        {
+            "State",
+            "SilentApps",
+            "DesktopWallpaper",
+            "RegistryBackups",
+            "Zxplorer",
+            "Waterfox",
+            "Shortcuts",
+            "Backup Shortcuts",
+            "NoteNOWSettings.json",
+            "NoteNOW.exe",
+            "NoteNOW.exe.sha256",
+            "NoteNOW.log"
+        };
+
+        public static string GetSafeInstallDirectoryPath(string installRoot, string directoryName, string fieldName)
+        {
+            string safeName = GetSafeFileName(directoryName, fieldName);
+            if (ReservedInstallEntries.Contains(safeName, StringComparer.OrdinalIgnoreCase))
+                throw new InvalidDataException(fieldName + " conflicts with a NoteNOW-managed installation entry.");
+
+            return GetSafeChildPath(installRoot, safeName, fieldName);
+        }
+
+        public static string GetSafeInstallRootFilePath(string installRoot, string fileName, string fieldName)
+        {
+            string safeName = GetSafeFileName(fileName, fieldName);
+            if (ReservedInstallEntries.Contains(safeName, StringComparer.OrdinalIgnoreCase))
+                throw new InvalidDataException(fieldName + " conflicts with a NoteNOW-managed installation entry.");
+
+            return GetSafeChildPath(installRoot, safeName, fieldName);
+        }
+
         public static string GetSafeChildPath(string parentDirectory, string relativePath, string fieldName)
         {
             if (string.IsNullOrWhiteSpace(parentDirectory) || string.IsNullOrWhiteSpace(relativePath))
