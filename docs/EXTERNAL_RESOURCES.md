@@ -12,8 +12,8 @@ The following runtime configuration and payloads are currently referenced by the
 | `https://salsanowfiles.work/jsons/appsV2.json` | Main application catalog; package entries now require a valid `sha256` field before download/install can proceed |
 | `https://salsanowfiles.work/jsons/silentappsV2.json` | Silent application catalog; package entries now require a valid `sha256` field; automatic deletion of obsolete files was removed |
 | `https://salsanowfiles.work/dev/jsons/ExplorerDesktop.json` | Desktop shell catalog; packages require a valid `sha256` field and are staged before replacement |
-| `https://salsanowfiles.work/ExplorerContents/Wallpaper/WallpaperWin11.jpg` | Default desktop wallpaper |
-| `https://salsanowfiles.work/ExplorerContents/jsons/RegistryList.json` | Registry backup / restore definitions |
+| `https://salsanowfiles.work/ExplorerContents/Wallpaper/WallpaperWin11.jpg` | Legacy default wallpaper URL | No longer downloaded by NoteNOW
+| `https://salsanowfiles.work/ExplorerContents/jsons/RegistryList.json` | Signed registry-backup catalog endpoint | Requires a signed envelope; remote use fails closed until a public key is pinned
 | `https://salsanowfiles.work/ExplorerContents/jsons/RegistryFiles.json` | **Removed from the active NoteNOW build.** Remote `.reg` files are no longer downloaded or imported. |
 | `https://salsanowfiles.work/jsons/GameSavesPaths.json` | **Removed from the active NoteNOW build.** Remote junction creation and recursive folder deletion are disabled. |
 | `https://salsanowfiles.work/jsons/SteamOverlayWhitelist.txt` | Steam overlay process whitelist |
@@ -33,7 +33,7 @@ Package download paths in the app, silent-app, and desktop installers now requir
 | Domain | Purpose | Current status |
 |---|---|---|
 | `paste.rs` | Inherited fatal-error handler uploaded logs here automatically | Automatic upload removed from NoteNOW |
-| `www.bing.com` | Optional Bing wallpaper-of-the-day lookup | Still inherited |
+| `www.bing.com` | Optional Bing wallpaper lookup | Disabled pending a bounded and verified asset pipeline |
 | `builds.dotnet.microsoft.com` | Legacy Microsoft .NET runtime metadata / download code | Automatic runtime installer is excluded from the active build |
 | `dotnetcli.azureedge.net` | Legacy Microsoft .NET runtime download fallback | Automatic runtime installer is excluded from the active build |
 | `api.nuget.org` | Build-time NuGet package restore | Build-time dependency |
