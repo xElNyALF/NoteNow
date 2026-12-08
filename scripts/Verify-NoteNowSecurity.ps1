@@ -273,6 +273,10 @@ if ($desktopInstaller -notmatch 'NormalizeSha256\(item\.sha256' -or
     $violations.Add("Desktop shell packages must be hash-verified and staged before replacement.")
 }
 
+if ($desktopInstaller -match 'DefaultWallpaperImage|DownloadBingWallpaper|DownloadWallpaperFile|DownloadStringTaskAsync|DownloadFileTaskAsync|new\s+WebClient') {
+    $violations.Add("Desktop personalization must not use inherited unverified image download paths.")
+}
+
 $catalogClientPath = Join-Path $sourceRoot "Core\NoteSignedManifestCatalog.cs"
 $trustPath = Join-Path $sourceRoot "Core\NoteManifestTrust.cs"
 $validatorPath = Join-Path $sourceRoot "Core\NoteCatalogValidators.cs"
