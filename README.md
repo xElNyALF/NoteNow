@@ -63,7 +63,7 @@ The diagnostics and self-test commands exit without entering the GeForce NOW run
 
 Application, silent-application, and desktop-shell catalog entries must include a 64-character hexadecimal `sha256` field. NoteNOW checks downloaded bytes before installing them and stages ZIP updates before replacing existing folders. Catalog entries without a valid digest are rejected. Recovery-mode package downloads and automatic .NET runtime downloads are currently disabled.
 
-The compatibility catalogs are not yet signed by NoteNOW. A generic RSA/SHA-256 signature verifier and its tests are present, but no production key is pinned and the active installers still use unsigned compatibility manifests. A hash supplied by an unsigned manifest is not sufficient to authenticate the publisher; signed-manifest integration is required before public binary distribution. See [docs/PACKAGE_CATALOG.md](docs/PACKAGE_CATALOG.md).
+The signed-manifest verification pipeline is now wired into app, silent-app, desktop-shell, registry-backup, and recovery catalogs. However, the compiled trusted-key allowlist is intentionally empty until the maintainer generates and reviews the NoteNOW production key pair. Remote catalog operations therefore fail closed; explicitly supplied local app catalogs remain available only when every package has a valid HTTPS URL and SHA-256 digest. Do not publish a general-purpose build until a public key is pinned and NoteNOW-controlled signed catalogs are available. See [docs/PACKAGE_CATALOG.md](docs/PACKAGE_CATALOG.md) and [docs/SIGNING.md](docs/SIGNING.md).
 
 ## Security
 
