@@ -13,6 +13,11 @@ Settings, Waterfox, TranslucentTB, and the PowerShell directory are resolved ben
 
 Some application catalogs and downloadable payloads are still served by the upstream `salsanowfiles.work` infrastructure; see [EXTERNAL_RESOURCES.md](EXTERNAL_RESOURCES.md).
 
+Application, silent-application, and desktop-shell package entries must now contain a valid `sha256` field. The download is verified before an executable is promoted or an archive is extracted. Catalogs that omit the field are rejected; there is no unverified fallback. Because the current compatibility manifests are not cryptographically signed by NoteNOW, this digest requirement is not sufficient publisher authentication for a public release.
+
+The silent-app cleanup routine no longer deletes local files merely because they are absent from a remote catalog. Recovery-mode installers for Explorer++ and System Informer are temporarily disabled. Automatic .NET runtime downloads are also excluded from the active build.
+
+
 ## Disabled remote registry and save-junction behavior
 
 Remote `.reg` file downloads/imports and the inherited cloud-save junction workflow are not active. NoteNOW exports only validated HKCU registry keys into local backups before customization. It does not delete user save directories or replace them with junctions in this alpha.
