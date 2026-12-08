@@ -42,6 +42,10 @@ jobs:
         shell: pwsh
         run: ./scripts/Verify-NoteNowSecurity.ps1
 
+      - name: Run signing tools integration test
+        shell: pwsh
+        run: ./scripts/Test-NoteNowSigningTools.ps1
+
       - name: Configure MSBuild
         uses: microsoft/setup-msbuild@v3
 
