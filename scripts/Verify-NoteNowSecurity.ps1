@@ -302,7 +302,8 @@ else {
     if ($validators -notmatch 'ParseApps\(' -or
         $validators -notmatch 'ParseSilentApps\(' -or
         $validators -notmatch 'ParseDesktopInfo\(' -or
-        $validators -notmatch 'ParseRegistryBackupConfig\(') {
+        $validators -notmatch 'ParseRegistryBackupConfig\(' -or
+        $validators -notmatch 'ParseRecoveryApps\(') {
         $violations.Add("Signed catalog schemas must be validated before their sequence is committed.")
     }
 }
@@ -329,8 +330,9 @@ $sequenceStoreSource = Get-Content -LiteralPath (Join-Path $sourceRoot "Core\Not
 $zipSafetySource = Get-Content -LiteralPath (Join-Path $sourceRoot "Core\SafeZipExtractor.cs") -Raw
 if ($catalogClient -notmatch 'parseAndValidate\(payloadJson\)' -or
     $catalogClient -notmatch 'SequenceStore\.Commit\(' -or
-    $zipSafetySource -notmatch 'NoteSignedManifestCatalog\.RunSelfTests\(') {
-    $violations.Add("Signed catalogs must validate their payload before committing anti-rollback sequence state and include tests.")
+    $zipSafetySource -notmatch 'NoteSignedManifestCatalog\.RunSelfTests\(' -or
+    $zipSafetySource -notmatch 'NoteCatalogValidators\.RunSelfTests\(') {
+    $violations.Add("Signed catalogs must validate their payload before committing anti-rollback sequence state and include parser tests.")
 }
 
 $keyGeneratorPath = Join-Path $repoRoot "scripts\New-NoteNowSigningKey.ps1"
