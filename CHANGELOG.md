@@ -27,6 +27,7 @@ All notable NoteNOW changes are recorded here. This project is still in Phase 0;
 - Recovery-mode Explorer++ and System Informer downloads.
 - Easy Anti-Cheat process termination, repeated GFN shell closure, and Steam localconfig.vdf deletion / process termination.
 - NVIDIA global profile reset; only the maximum-performance power-management setting is changed, preserving other driver settings.
+- Unconditional environment-path changes; NoteNOW now adds only installed .NET / PowerShell executables and preserves existing user / machine roots.
 - Automatic .NET runtime downloads inherited from SalsaNOW.
 - Remote registry-file imports and game-save junction operations.
 - Steam overlay injection and proxy-bypass components.
