@@ -16,7 +16,6 @@ namespace NoteNOW
         private const uint ID_NvAPI_DRS_DestroySession = 0xDAD9CFF8;
         private const uint ID_NvAPI_DRS_LoadSettings = 0x375DBD6B;
         private const uint ID_NvAPI_DRS_SaveSettings = 0xFCBC7E14;
-        private const uint ID_NvAPI_DRS_RestoreAllDefaults = 0x5927B094;
         private const uint ID_NvAPI_DRS_GetBaseProfile = 0xDA8466A0;
         private const uint ID_NvAPI_DRS_SetSetting = 0x577DD202;
 
@@ -48,8 +47,6 @@ namespace NoteNOW
         private delegate int Del_NvAPI_DRS_LoadSettings(IntPtr hSession);
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         private delegate int Del_NvAPI_DRS_SaveSettings(IntPtr hSession);
-        [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
-        private delegate int Del_NvAPI_DRS_RestoreAllDefaults(IntPtr hSession);
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         private delegate int Del_NvAPI_DRS_GetBaseProfile(IntPtr hSession, out IntPtr hProfile);
         // pSetting is IntPtr because we marshal the NVDRS_SETTING struct manually
@@ -98,13 +95,9 @@ namespace NoteNOW
                 if (status != NVAPI_OK)
                     throw new InvalidOperationException($"NvAPI_DRS_LoadSettings failed with status {status}.");
 
-                var restoreDefaults = GetDelegate<Del_NvAPI_DRS_RestoreAllDefaults>(ID_NvAPI_DRS_RestoreAllDefaults);
-                status = restoreDefaults(hSession);
-                if (status != NVAPI_OK)
-                    throw new InvalidOperationException($"NvAPI_DRS_RestoreAllDefaults failed with status {status}.");
-
-                // setting the Power Management Mode to Prefer maximum performance, 
-                // very important that this is applied on the base global profile so it covers every app/game launched
+                // Change only the global power-management value. Do not restore profile
+                // defaults: that would erase the user's custom driver settings for every game.
+                // This single-setting update is applied to the base global profile.
                 var getBaseProfile = GetDelegate<Del_NvAPI_DRS_GetBaseProfile>(ID_NvAPI_DRS_GetBaseProfile);
                 IntPtr hProfile;
                 status = getBaseProfile(hSession, out hProfile);
