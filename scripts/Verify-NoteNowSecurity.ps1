@@ -270,6 +270,69 @@ if ($desktopInstaller -notmatch 'NormalizeSha256\(item\.sha256' -or
     $violations.Add("Desktop shell packages must be hash-verified and staged before replacement.")
 }
 
+$catalogClientPath = Join-Path $sourceRoot "Core\NoteSignedManifestCatalog.cs"
+$trustPath = Join-Path $sourceRoot "Core\NoteManifestTrust.cs"
+$validatorPath = Join-Path $sourceRoot "Core\NoteCatalogValidators.cs"
+foreach ($requiredPath in @($catalogClientPath, $trustPath, $validatorPath)) {
+    if (-not (Test-Path -LiteralPath $requiredPath -PathType Leaf)) {
+        $violations.Add("Signed catalog security component is missing: $requiredPath")
+    }
+}
+if ($project -notmatch 'Core\\NoteSignedManifestCatalog\.cs' -or
+    $project -notmatch 'Core\\NoteManifestTrust\.cs' -or
+    $project -notmatch 'Core\\NoteCatalogValidators\.cs') {
+    $violations.Add("Signed catalog components must be compiled into NoteNOW.")
+}
+else {
+    $catalogClient = Get-Content -LiteralPath $catalogClientPath -Raw
+    $trust = Get-Content -LiteralPath $trustPath -Raw
+    $validators = Get-Content -LiteralPath $validatorPath -Raw
+    if ($catalogClient -notmatch 'NoteSignedManifestVerifier\.Verify\(' -or
+        $catalogClient -notmatch 'SequenceStore\.Commit\(' -or
+        $catalogClient -notmatch 'DownloadEnvelopeBytesAsync' -or
+        $catalogClient -notmatch 'AllowAutoRedirect\s*=\s*false' -or
+        $catalogClient -notmatch 'MaxEnvelopeBytes') {
+        $violations.Add("Signed catalog client must verify signatures, persist sequences, and use bounded HTTPS downloads.")
+    }
+    if ($trust -notmatch 'PinnedPublicKeys' -or
+        $trust -notmatch 'GetPinnedPublicKeys' -or
+        $trust -notmatch 'Production release key is intentionally not configured yet') {
+        $violations.Add("Catalog trust anchors must be compiled and must not trust keys from downloaded manifests.")
+    }
+    if ($validators -notmatch 'ParseApps\(' -or
+        $validators -notmatch 'ParseSilentApps\(' -or
+        $validators -notmatch 'ParseDesktopInfo\(' -or
+        $validators -notmatch 'ParseRegistryBackupConfig\(') {
+        $violations.Add("Signed catalog schemas must be validated before their sequence is committed.")
+    }
+}
+
+$catalogConsumers = @(
+    @{ Path = $appInstallerPath; Required = @('NoteSignedManifestCatalog\.DownloadAndDeserializeAsync', 'NoteCatalogValidators\.ParseApps', 'NoteCatalogValidators\.ParseSilentApps') },
+    @{ Path = $desktopInstallerPath; Required = @('NoteSignedManifestCatalog\.DownloadAndDeserializeAsync', 'NoteCatalogValidators\.ParseDesktopInfo') },
+    @{ Path = (Join-Path $sourceRoot "PersistTasks\AutoPersist.cs"); Required = @('NoteSignedManifestCatalog\.DownloadAndDeserializeAsync', 'NoteCatalogValidators\.ParseRegistryBackupConfig') },
+    @{ Path = $recoveryPath; Required = @('NoteSignedManifestCatalog\.DownloadAndDeserializeAsync', 'NoteCatalogValidators\.ParseRecoveryApps') }
+)
+foreach ($consumer in $catalogConsumers) {
+    $content = Get-Content -LiteralPath $consumer.Path -Raw
+    foreach ($pattern in $consumer.Required) {
+        if ($content -notmatch $pattern) {
+            $violations.Add("Signed catalog consumer integration is missing '$pattern' in $($consumer.Path)")
+        }
+    }
+    if ($consumer.Path -notlike '*DesktopInstaller.cs' -and $content -match 'DownloadStringTaskAsync') {
+        $violations.Add("Direct unsigned manifest string download remains in catalog consumer: $($consumer.Path)")
+    }
+}
+
+$sequenceStoreSource = Get-Content -LiteralPath (Join-Path $sourceRoot "Core\NoteManifestSequenceStore.cs") -Raw
+$zipSafetySource = Get-Content -LiteralPath (Join-Path $sourceRoot "Core\SafeZipExtractor.cs") -Raw
+if ($catalogClient -notmatch 'parseAndValidate\(payloadJson\)' -or
+    $catalogClient -notmatch 'SequenceStore\.Commit\(' -or
+    $zipSafetySource -notmatch 'NoteSignedManifestCatalog\.RunSelfTests\(') {
+    $violations.Add("Signed catalogs must validate their payload before committing anti-rollback sequence state and include tests.")
+}
+
 $keyGeneratorPath = Join-Path $repoRoot "scripts\New-NoteNowSigningKey.ps1"
 $manifestSignerPath = Join-Path $repoRoot "scripts\New-NoteNowSignedManifest.ps1"
 $signingTestPath = Join-Path $repoRoot "scripts\Test-NoteNowSigningTools.ps1"
