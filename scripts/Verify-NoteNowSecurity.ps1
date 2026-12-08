@@ -294,9 +294,10 @@ else {
         $catalogClient -notmatch 'MaxEnvelopeBytes') {
         $violations.Add("Signed catalog client must verify signatures, persist sequences, and use bounded HTTPS downloads.")
     }
-    if ($trust -notmatch 'PinnedPublicKeys' -or
+    if ($trust -notmatch 'PinnedKeyId' -or
+        $trust -notmatch 'PinnedPublicKeyXml' -or
         $trust -notmatch 'GetPinnedPublicKeys' -or
-        $trust -notmatch 'Production release key is intentionally not configured yet') {
+        $trust -notmatch 'keys\.Add\(PinnedKeyId, PinnedPublicKeyXml\)') {
         $violations.Add("Catalog trust anchors must be compiled and must not trust keys from downloaded manifests.")
     }
     if ($validators -notmatch 'ParseApps\(' -or
