@@ -11,13 +11,16 @@ param(
     [string]$KeyId,
 
     [Parameter(Mandatory = $true)]
-    [ValidateRange(1, [long]::MaxValue)]
     [long]$Sequence,
 
     [string]$PrivateKeyPath
 )
 
 $ErrorActionPreference = "Stop"
+
+if ($Sequence -lt 1) {
+    throw "Sequence must be a positive integer."
+}
 
 if (-not [System.IO.File]::Exists($PayloadPath)) {
     throw "Payload file does not exist: $PayloadPath"
