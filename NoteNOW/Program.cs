@@ -184,12 +184,15 @@ namespace NoteNOW
             // Load configuration once to share settings across modules
             NoteSettings.Load();
 
-            _ = Task.Run(() => BackgroundTasks.EnvironmentSetup());
+            // Capture the current user's registry settings before any NoteNOW customization.
+            if (!await AutoPersist.BackupDesktopRegistry(cts.Token, globalDirectory))
+            {
+                NoteLogger.Error("Initial registry backup could not be completed. System customization has been stopped.");
+                return;
+            }
 
-            // Apply registry changes and backup desktop registry
-            _ = AutoPersist.BackupDesktopRegistry(cts.Token, globalDirectory);
-            _ = AutoPersist.ApplyCustomRegistryFiles(globalDirectory);
-            _ = AutoPersist.SetupGameSavesAsync(globalDirectory);
+            // Environment changes begin only after the initial backup has completed.
+            BackgroundTasks.EnvironmentSetup();
 
             // Fire and forget non-blocking background services
             _ = BackgroundTasks.StartShortcutsSavingAsync(globalDirectory, cts.Token);

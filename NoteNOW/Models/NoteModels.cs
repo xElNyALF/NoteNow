@@ -3,17 +3,6 @@ using System.Collections.Generic;
 
 namespace NoteNOW
 {
-    public class SavePath
-    {
-        public string configName { get; set; }
-        public string directoryCreate { get; set; }
-    }
-
-    public class GamesSavePaths
-    {
-        public List<string> paths { get; set; }
-    }
-
     public class Apps
     {
         public string name { get; set; }
@@ -63,9 +52,4 @@ namespace NoteNOW
         public string File { get; set; }
     }
 
-    public class RegistryFile
-    {
-        public string File { get; set; }
-        public string Url { get; set; }
-    }
 }

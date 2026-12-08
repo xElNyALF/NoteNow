@@ -54,6 +54,12 @@ The Windows CI workflow runs `scripts/Verify-NoteNowSecurity.ps1` before compila
 
 These checks are guardrails, not a substitute for a full security audit or runtime testing.
 
+## Registry and game-save operations
+
+NoteNOW no longer downloads or imports registry files from the upstream `RegistryFiles.json` manifest. Its remaining registry persistence module exports validated HKCU keys to local backup files, does not auto-import backups, and must complete an initial export before the customization workflow proceeds. Registry-file imports from remote manifests are disabled.
+
+The inherited game-save junction workflow was also removed from the active build because its remote path manifest could trigger recursive directory deletion followed by junction creation. It must be redesigned around a NoteNOW-owned per-path allowlist and a reversible migration before it can return.
+
 ## Disabled inherited Steam components
 
 The active NoteNOW project excludes the inherited Steam proxy-bypass workflow, Steam-specific binary replacement, and overlay process-memory patching/injection code. The project uses a narrow process launcher that does not rewrite child environment variables or modify another process. Steam continues to be managed by its normal supported launcher.

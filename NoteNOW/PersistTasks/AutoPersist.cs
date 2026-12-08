@@ -1,276 +1,181 @@
-﻿using Microsoft.Win32;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
-using System.Linq;
 using System.Net;
-using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 
 namespace NoteNOW
 {
-    internal class AutoPersist
+    internal static class AutoPersist
     {
-        public static async Task BackupDesktopRegistry(CancellationToken token, string globalDirectory)
+        private sealed class ValidatedBackupEntry
         {
-            const string jsonUrl = NoteNowEndpoints.RegistryListManifest;
+            public string RegistryKey { get; set; }
+            public string FileName { get; set; }
+        }
 
-            string backupDir = Path.Combine(globalDirectory, "RegistryBackups");
-            Directory.CreateDirectory(backupDir);
-
-            using (WebClient client = new WebClient())
+        /// <summary>
+        /// Exports a validated set of HKCU keys before NoteNOW makes any Windows changes.
+        /// Backups are never imported automatically. The periodic export loop is local-only.
+        /// </summary>
+        public static async Task<bool> BackupDesktopRegistry(CancellationToken token, string globalDirectory)
+        {
+            try
             {
-                // Download config once
-                string json = await client.DownloadStringTaskAsync(jsonUrl);
+                string json;
+                using (var client = new WebClient())
+                    json = await client.DownloadStringTaskAsync(NoteNowEndpoints.RegistryListManifest);
 
-                RegistryBackupConfig config =
-                    JsonConvert.DeserializeObject<RegistryBackupConfig>(json);
+                RegistryBackupConfig config = JsonConvert.DeserializeObject<RegistryBackupConfig>(json);
+                if (config == null || config.RegistryKeys == null || config.RegistryKeys.Count == 0)
+                {
+                    NoteLogger.Error("Registry backup manifest is empty. System customization will not start.");
+                    return false;
+                }
 
-                if (config == null)
-                    return;
+                if (config.RegistryKeys.Count > 64)
+                    throw new InvalidDataException("Registry backup manifest contains too many entries.");
 
-                // Restore existing backups ONCE
+                var validated = new List<ValidatedBackupEntry>();
+                var seenKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                var seenFiles = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
                 foreach (RegistryEntry entry in config.RegistryKeys)
                 {
-                    string file = Path.Combine(backupDir, entry.File);
+                    if (entry == null || !IsAllowedRegistryKey(entry.Key))
+                        throw new InvalidDataException("Registry backup manifest contains an invalid or non-HKCU registry key.");
 
-                    if (!File.Exists(file))
-                        continue;
+                    string fileName = NoteNowPaths.GetSafeFileName(entry.File, "Registry backup file");
+                    if (!fileName.EndsWith(".reg", StringComparison.OrdinalIgnoreCase))
+                        throw new InvalidDataException("Registry backup filenames must use the .reg extension.");
 
-                    try
+                    if (!seenKeys.Add(entry.Key) || !seenFiles.Add(fileName))
+                        throw new InvalidDataException("Registry backup manifest contains duplicate keys or filenames.");
+
+                    validated.Add(new ValidatedBackupEntry
                     {
-                        NoteLogger.Info("Restoring registry: " + entry.Key);
-
-                        using (Process process = NoteProcessLauncher.Start(new ProcessStartInfo
-                        {
-                            FileName = "reg.exe",
-                            Arguments = $"import \"{file}\"",
-                            UseShellExecute = false,
-                            CreateNoWindow = true,
-                            WindowStyle = ProcessWindowStyle.Hidden
-                        }))
-                        {
-                            process?.WaitForExit();
-                        }
-                    }
-                    catch (Exception ex)
-                    {
-                        NoteLogger.Error("Failed to restore " + entry.Key + ": " + ex.Message);
-                    }
+                        RegistryKey = entry.Key.Trim(),
+                        FileName = fileName
+                    });
                 }
 
-                NoteLogger.Info("Initial registry restore complete.");
+                string backupDir = Path.Combine(globalDirectory, "RegistryBackups");
+                Directory.CreateDirectory(backupDir);
 
-                // Backup loop
-                while (!token.IsCancellationRequested)
+                int backedUp = 0;
+                foreach (ValidatedBackupEntry entry in validated)
                 {
-                    try
-                    {
-                        foreach (RegistryEntry entry in config.RegistryKeys)
-                        {
-                            try
-                            {
-                                string file = Path.Combine(backupDir, entry.File);
-
-                                using (Process process = NoteProcessLauncher.Start(new ProcessStartInfo
-                                {
-                                    FileName = "reg.exe",
-                                    Arguments = $"export \"{entry.Key}\" \"{file}\" /y",
-                                    UseShellExecute = false,
-                                    CreateNoWindow = true,
-                                    WindowStyle = ProcessWindowStyle.Hidden
-                                }))
-                                {
-                                    process?.WaitForExit();
-                                }
-                            }
-                            catch (Exception ex)
-                            {
-                                NoteLogger.Error("Failed to back up " + entry.Key + ": " + ex.Message);
-                            }
-                        }
-
-                        await Task.Delay(
-                            TimeSpan.FromSeconds(config.BackupIntervalSeconds),
-                            token);
-                    }
-                    catch (TaskCanceledException)
-                    {
-                        break;
-                    }
-                    catch (Exception ex)
-                    {
-                        NoteLogger.Error("Registry backup loop failed: " + ex.Message);
-
-                        await Task.Delay(TimeSpan.FromSeconds(5), token);
-                    }
+                    token.ThrowIfCancellationRequested();
+                    if (ExportRegistryKey(entry, backupDir))
+                        backedUp++;
                 }
-            }
-        }
 
-        public static async Task ApplyCustomRegistryFiles(string globalDirectory)
-        {
-            const string jsonUrl =
-                NoteNowEndpoints.RegistryFilesManifest;
-
-            string downloadDir = Path.Combine(globalDirectory, "RegistryFiles");
-            Directory.CreateDirectory(downloadDir);
-
-            using (WebClient client = new WebClient())
-            {
-                string json = await client.DownloadStringTaskAsync(jsonUrl);
-
-                var files =
-                    JsonConvert.DeserializeObject<List<RegistryFile>>(json);
-
-                if (files == null)
-                    return;
-
-                foreach (RegistryFile entry in files)
+                if (backedUp == 0)
                 {
-                    string regFile = Path.Combine(
-                        downloadDir,
-                        Path.GetFileName(entry.File));
-
-                    await client.DownloadFileTaskAsync(
-                        entry.Url,
-                        regFile);
-
-                    using (Process process = NoteProcessLauncher.Start(
-                        new ProcessStartInfo
-                        {
-                            FileName = "reg.exe",
-                            Arguments = "import \"" + regFile + "\"",
-                            UseShellExecute = false,
-                            CreateNoWindow = true
-                        }))
-                    {
-                        process?.WaitForExit();
-                    }
+                    NoteLogger.Error("No registry keys could be backed up. System customization will not start.");
+                    return false;
                 }
+
+                NoteLogger.Info("Initial registry backup completed: " + backedUp + " of " + validated.Count + " keys.");
+                NoteLogger.Warn("Registry backups are stored locally and are not imported automatically.");
+
+                int interval = Math.Max(10, Math.Min(config.BackupIntervalSeconds, 3600));
+                _ = Task.Run(() => RunPeriodicBackupLoopAsync(token, backupDir, validated, interval), token);
+
+                return true;
             }
-        }
-
-        // Sets up directory junctions so that the given paths persist on gfn
-        public static async Task SetupGameSavesAsync(string globalDirectory)
-        {
-            try
+            catch (OperationCanceledException)
             {
-                NoteLogger.Info("Setting up Cloud Save directory junctions...");
-                string json;
-                using (var wc = new WebClient()) json = await wc.DownloadStringTaskAsync(NoteNowEndpoints.GameSavePathsManifest);
-                var savePaths = JsonConvert.DeserializeObject<GamesSavePaths>(json);
-                string savesRoot = Path.Combine(globalDirectory, "Game Saves");
-                Directory.CreateDirectory(savesRoot);
-
-                foreach (var dir in savePaths.paths)
-                {
-                    string crafted = Path.Combine(savesRoot, Path.GetFileName(dir));
-                    Directory.CreateDirectory(crafted);
-
-                    if (IsSteamGamesFolder(dir))
-                        PersistExistingFolderContents(dir, crafted);
-
-                    string parent = Path.GetDirectoryName(dir);
-                    if (!string.IsNullOrEmpty(parent))
-                        Directory.CreateDirectory(parent);
-
-                    RunHiddenCmd($"/c rmdir /s /q \"{dir}\"");
-                    RunHiddenCmd($"/c mklink /J \"{dir}\" \"{crafted}\"");
-
-                    if (dir.Contains(@"C:\Users\Public\Documents")) await HandlePublicDocs(dir, crafted);
-                }
-                NoteLogger.Info("Cloud Save junctions successfully created.");
+                NoteLogger.Warn("Registry backup was cancelled before system customization.");
+                return false;
             }
-            catch (Exception ex) { NoteLogger.Error($"Game Saves Setup Error: {ex.Message}"); }
-        }
-
-        private static async Task HandlePublicDocs(string dir, string crafted)
-        {
-            // Kill NvContainerWindowClass to release the lock on Public Documents
-            foreach (var p in Process.GetProcessesByName("NVDisplay.Container"))
+            catch (Exception ex)
             {
-                NativeMethods.EnumWindows((hWnd, lp) => {
-                    NativeMethods.GetWindowThreadProcessId(hWnd, out uint pid);
-                    if (pid == p.Id)
-                    {
-                        var sb = new StringBuilder(256);
-                        NativeMethods.GetClassName(hWnd, sb, sb.Capacity);
-                        if (sb.ToString().StartsWith("NvContainerWindowClass", StringComparison.OrdinalIgnoreCase))
-                            NativeMethods.PostMessage(hWnd, (uint)NativeMethods.WM_CLOSE, IntPtr.Zero, IntPtr.Zero);
-                    }
-                    return true;
-                }, IntPtr.Zero);
-            }
-
-            await Task.Delay(150);
-
-            // Retry loop to ensure junction is created once the process releases the handle
-            for (int i = 0; i < 20; i++)
-            {
-                try
-                {
-                    if (Directory.Exists(dir)) Directory.Delete(dir, true);
-                    if (!Directory.Exists(dir)) { RunHiddenCmd($"/c mklink /J \"{dir}\" \"{crafted}\""); break; }
-                }
-                catch { }
-                await Task.Delay(150);
-            }
-        }
-
-        private static bool IsSteamGamesFolder(string dir)
-        {
-            try
-            {
-                return string.Equals(
-                    Path.GetFullPath(dir).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar),
-                    Path.GetFullPath(@"C:\Program Files (x86)\Steam\steam\games"),
-                    StringComparison.OrdinalIgnoreCase);
-            }
-            catch
-            {
+                NoteLogger.Error("Registry backup failed. System customization will not start: " + ex.Message);
                 return false;
             }
         }
 
-        private static void PersistExistingFolderContents(string source, string dest)
+        private static bool IsAllowedRegistryKey(string key)
         {
-            if (!Directory.Exists(source))
-                return;
-            if ((File.GetAttributes(source) & FileAttributes.ReparsePoint) != 0)
-                return;
+            if (string.IsNullOrWhiteSpace(key))
+                return false;
 
+            string normalized = key.Trim();
+            if (normalized.IndexOfAny(new[] { '"', '\r', '\n', '\0', '&', '|', '<', '>' }) >= 0)
+                return false;
+
+            return normalized.StartsWith(@"HKCU\", StringComparison.OrdinalIgnoreCase) ||
+                   normalized.StartsWith(@"HKEY_CURRENT_USER\", StringComparison.OrdinalIgnoreCase);
+        }
+
+        private static bool ExportRegistryKey(ValidatedBackupEntry entry, string backupDir)
+        {
             try
             {
-                string sourceRoot = source.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
-                foreach (string file in Directory.GetFiles(source, "*", SearchOption.AllDirectories))
+                string destination = NoteNowPaths.GetSafeChildPath(backupDir, entry.FileName, "Registry backup destination");
+                using (Process process = NoteProcessLauncher.Start(new ProcessStartInfo
                 {
-                    string relative = file.Substring(sourceRoot.Length).TrimStart(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
-                    string target = Path.Combine(dest, relative);
-                    string targetParent = Path.GetDirectoryName(target);
-                    if (!string.IsNullOrEmpty(targetParent))
-                        Directory.CreateDirectory(targetParent);
-                    if (!File.Exists(target))
-                        File.Copy(file, target);
+                    FileName = "reg.exe",
+                    Arguments = "export \"" + entry.RegistryKey + "\" \"" + destination + "\" /y",
+                    UseShellExecute = false,
+                    CreateNoWindow = true,
+                    WindowStyle = ProcessWindowStyle.Hidden
+                }))
+                {
+                    if (process == null || !process.WaitForExit(15000))
+                    {
+                        try { process?.Kill(); } catch { }
+                        NoteLogger.Warn("Timed out backing up registry key: " + entry.RegistryKey);
+                        return false;
+                    }
+
+                    if (process.ExitCode != 0 || !File.Exists(destination) || new FileInfo(destination).Length == 0)
+                    {
+                        NoteLogger.Warn("Registry key could not be backed up: " + entry.RegistryKey);
+                        return false;
+                    }
                 }
-                NoteLogger.Info("Persisted existing Steam steam\\games folder contents.");
+
+                return true;
             }
             catch (Exception ex)
             {
-                NoteLogger.Error("Failed to persist Steam steam\\games contents: " + ex.Message);
+                NoteLogger.Warn("Failed to back up registry key " + entry.RegistryKey + ": " + ex.Message);
+                return false;
             }
         }
 
-        private static void RunHiddenCmd(string args)
+        private static async Task RunPeriodicBackupLoopAsync(
+            CancellationToken token,
+            string backupDir,
+            IReadOnlyList<ValidatedBackupEntry> entries,
+            int intervalSeconds)
         {
-            NoteProcessLauncher.Start(new ProcessStartInfo("cmd.exe", args)
+            while (!token.IsCancellationRequested)
             {
-                UseShellExecute = false,
-                CreateNoWindow = true
-            })?.WaitForExit();
+                try
+                {
+                    await Task.Delay(TimeSpan.FromSeconds(intervalSeconds), token);
+                    foreach (ValidatedBackupEntry entry in entries)
+                    {
+                        if (token.IsCancellationRequested)
+                            break;
+                        ExportRegistryKey(entry, backupDir);
+                    }
+                }
+                catch (TaskCanceledException)
+                {
+                    break;
+                }
+                catch (Exception ex)
+                {
+                    NoteLogger.Error("Periodic registry backup failed: " + ex.Message);
+                }
+            }
         }
     }
 }

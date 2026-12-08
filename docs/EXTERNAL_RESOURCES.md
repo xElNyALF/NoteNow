@@ -14,8 +14,8 @@ The following runtime configuration and payloads are currently referenced by the
 | `https://salsanowfiles.work/dev/jsons/ExplorerDesktop.json` | Desktop shell catalog; download URLs come from this manifest |
 | `https://salsanowfiles.work/ExplorerContents/Wallpaper/WallpaperWin11.jpg` | Default desktop wallpaper |
 | `https://salsanowfiles.work/ExplorerContents/jsons/RegistryList.json` | Registry backup / restore definitions |
-| `https://salsanowfiles.work/ExplorerContents/jsons/RegistryFiles.json` | Additional registry configuration files |
-| `https://salsanowfiles.work/jsons/GameSavesPaths.json` | Game-save path definitions |
+| `https://salsanowfiles.work/ExplorerContents/jsons/RegistryFiles.json` | **Removed from the active NoteNOW build.** Remote `.reg` files are no longer downloaded or imported. |
+| `https://salsanowfiles.work/jsons/GameSavesPaths.json` | **Removed from the active NoteNOW build.** Remote junction creation and recursive folder deletion are disabled. |
 | `https://salsanowfiles.work/jsons/SteamOverlayWhitelist.txt` | Steam overlay process whitelist |
 | `https://salsanowfiles.work/USG/UsgMethod.exe` | Executable downloaded by the inherited Steam integration |
 | `https://salsanowfiles.work/USG/steamui.zip` | Archive downloaded by the inherited Steam integration |

@@ -13,6 +13,10 @@ Settings, Waterfox, TranslucentTB, and the PowerShell directory are resolved ben
 
 Some application catalogs and downloadable payloads are still served by the upstream `salsanowfiles.work` infrastructure; see [EXTERNAL_RESOURCES.md](EXTERNAL_RESOURCES.md).
 
+## Disabled remote registry and save-junction behavior
+
+Remote `.reg` file downloads/imports and the inherited cloud-save junction workflow are not active. NoteNOW exports only validated HKCU registry keys into local backups before customization. It does not delete user save directories or replace them with junctions in this alpha.
+
 ## Disabled inherited Steam components
 
 The active NoteNOW project no longer compiles the inherited Steam overlay memory-hook/injection module or the legacy Steam proxy-bypass / binary-replacement modules. NoteNOW does not patch another process's memory or replace Steam's installed UI files. Steam should be launched through its normal supported launcher.

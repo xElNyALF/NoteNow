@@ -20,6 +20,8 @@
 - [x] Remove inherited Steam overlay memory-hook/injection and Steam proxy-bypass modules from the active NoteNOW build.
 - [x] Require explicit opt-in before remote application catalogs can auto-launch a process.
 - [x] Make default launch read-only; system customization requires an explicit flag and typed confirmation.
+- [x] Disable automatic remote `.reg` imports and recursive game-save junction operations.
+- [x] Require a successful local HKCU backup before system customization.
 - [ ] Build and runtime-test TLS rejection behavior after the most recent Phase 0 source changes.
 - [ ] Complete the remaining network, download-integrity, and system-impact review before distributing builds.
 

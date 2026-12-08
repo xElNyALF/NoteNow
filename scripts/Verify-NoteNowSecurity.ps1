@@ -101,6 +101,29 @@ foreach ($legacyType in @("SteamDetach", "SteamManager", "SalsaSteamLauncher", "
         $violations.Add("Legacy Steam component is still included in the NoteNOW project: $legacyType")
     }
 }
+$autoPersistPath = Join-Path $sourceRoot "PersistTasks\AutoPersist.cs"
+$autoPersist = Get-Content -LiteralPath $autoPersistPath -Raw
+if ($autoPersist -match 'reg\.exe[\s\S]{0,120}import|Arguments\s*=\s*[^\r\n]*import') {
+    $violations.Add("Automatic registry import is not permitted in the active NoteNOW persistence module.")
+}
+if ($autoPersist -match 'SetupGameSavesAsync|mklink\s+/J|rmdir\s+/s\s+/q') {
+    $violations.Add("Unreviewed remote game-save junction operations are present in NoteNOW persistence.")
+}
+if ($autoPersist -notmatch 'HKEY_CURRENT_USER|HKCU') {
+    $violations.Add("Registry backups must be restricted to the current user's HKCU hive.")
+}
+if ($autoPersist -notmatch 'GetSafeFileName' -or $autoPersist -notmatch 'GetSafeChildPath') {
+    $violations.Add("Registry backup filenames and destinations must be validated.")
+}
+if ($program -match 'ApplyCustomRegistryFiles|SetupGameSavesAsync') {
+    $violations.Add("Program startup still calls a disabled remote registry import or game-save junction module.")
+}
+$registryBackupIndex = $program.IndexOf('await AutoPersist.BackupDesktopRegistry', [StringComparison]::Ordinal)
+$environmentChangeIndex = $program.IndexOf('BackgroundTasks.EnvironmentSetup();', [StringComparison]::Ordinal)
+if ($registryBackupIndex -lt 0 -or $environmentChangeIndex -lt 0 -or $registryBackupIndex -gt $environmentChangeIndex) {
+    $violations.Add("The initial HKCU registry backup must finish before environment customization.")
+}
+
 $zipExtractorPath = Join-Path $sourceRoot "Core\SafeZipExtractor.cs"
 if (-not (Test-Path -LiteralPath $zipExtractorPath -PathType Leaf)) {
     $violations.Add("SafeZipExtractor.cs is missing.")
