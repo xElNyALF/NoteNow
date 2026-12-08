@@ -18,12 +18,12 @@ A future support-upload feature must be explicit opt-in, show exactly what will 
 
 ## Remaining network and supply-chain review
 
-The code still consumes externally hosted JSON manifests and downloads executable or archive payloads. Before NoteNOW distributes binaries, we must:
+The application now routes its app, silent-app, desktop-shell, registry-backup, and recovery catalogs through a common signed-manifest client. It still uses inherited external endpoints and has no production public key pinned. Before NoteNOW distributes binaries, we must:
 
 - Inventory each outbound endpoint and its owner.
 - Move project-controlled manifests to infrastructure controlled by NoteNOW, without silently relying on SalsaNOW's servers.
 - Require HTTPS and normal certificate validation for every download.
-- Add trusted integrity verification for executable and archive payloads (for example, signed manifests or pinned SHA-256 hashes obtained through a trusted release process).
+- Keep signed-manifest verification and SHA-256 package verification enabled for every executable and archive payload.
 - Validate archive contents and extraction destinations.
 - Define safe behavior when manifests are missing, malformed, stale, or unavailable.
 - Avoid sending crash logs to a third-party service without clear user notice and consent.
@@ -56,9 +56,9 @@ The automatic cleanup pass that deleted files absent from a remote silent-app ca
 
 **Trust boundary:** a SHA-256 value from the same unsigned server as the package is not publisher authentication. It detects accidental corruption and mismatched downloads, but a compromised manifest host could replace both the package and its digest.
 
-A generic RSA/SHA-256 envelope verifier is implemented and self-tested in `Core/NoteSignedManifestVerifier.cs`. It uses a public-key allowlist supplied by the application and rejects unknown keys. NoteManifestSequenceStore persists a per-catalog sequence and payload digest, rejecting rollback and changed content that reuses an accepted sequence. However, it is **not yet wired into the active installers**, and no production signing key is configured. The current app and desktop catalogs remain unsigned compatibility manifests. Local RSA-3072 key-generation and manifest-signing scripts are available under `scripts/`; their PowerShell syntax is checked by Windows CI. No private key is stored in this repository.
+The RSA/SHA-256 verifier and common signed-catalog client are implemented and self-tested. The client is now wired into app, silent-app, desktop-shell, registry-backup, and recovery consumers. Catalog payloads are parsed and schema-validated before their sequence and payload digest are committed to the local anti-rollback store. The compiled `NoteManifestTrust` allowlist is intentionally empty until a production public key is reviewed and pinned. As a result, remote catalog operations fail closed today; they do not fall back to unsigned upstream JSON. Local RSA-3072 key-generation and manifest-signing scripts are available under `scripts/`, and Windows CI exercises them. No private key is stored in this repository.
 
-Before public binary distribution, every installer must consume only signature-verified manifests, the production public key must be pinned, and key rotation, revocation, persistent anti-rollback state, and release provenance must be tested.
+Before public binary distribution, the maintainer must pin the reviewed production public key, publish signed catalog envelopes using that key, and test key rotation, revocation, persistent anti-rollback state, and release provenance. The current local sequence store is a rollback guard for normal upgrades, not protection against a local administrator deleting or replacing the state file.
 
 Legacy catalogs without a valid `sha256` field fail closed. There is no automatic fallback to unverified downloads.
 
