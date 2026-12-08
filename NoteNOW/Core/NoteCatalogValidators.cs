@@ -54,12 +54,14 @@ namespace NoteNOW
 
                 item.name = NoteNowPaths.GetSafeFileName(item.name, "Silent application name");
                 item.fileName = NoteNowPaths.GetSafeFileName(item.fileName, "Silent application file name");
-                if (!names.Add(item.name) || !files.Add(item.fileName + "." + item.fileExtension))
-                    throw new InvalidDataException("Silent application catalog contains duplicate names or files.");
+                if (!names.Add(item.name))
+                    throw new InvalidDataException("Silent application catalog contains duplicate names.");
 
                 item.fileExtension = (item.fileExtension ?? string.Empty).Trim().ToLowerInvariant();
                 if (item.fileExtension != "exe" && item.fileExtension != "bat")
                     throw new InvalidDataException("Unsupported silent application extension for " + item.name + ".");
+                if (!files.Add(item.fileName + "." + item.fileExtension))
+                    throw new InvalidDataException("Silent application catalog contains duplicate files.");
 
                 item.archive = NormalizeBoolean(item.archive, "Silent application archive flag", null);
                 item.run = NormalizeBoolean(item.run, "Silent application run flag", null);
