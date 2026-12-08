@@ -35,7 +35,6 @@ namespace NoteNOW
         // Setup for Desktop shells and visual personalization
         public static async Task DesktopInstallAsync(string globalDirectory)
         {
-            string defaultWallpaperDir = Path.Combine(globalDirectory, "DesktopWallpaper", "DefaultWallpaper");
             string userWallpaperDir = Path.Combine(globalDirectory, "DesktopWallpaper");
             const string jsonUrl = NoteNowEndpoints.DesktopManifest;
 
@@ -50,34 +49,12 @@ namespace NoteNOW
             }
             catch (Exception ex) { NoteLogger.Error("Failed to set Dark Mode: " + ex.Message); }
 
-            // 2. Use the user's wallpaper when one is set. Otherwise always download and apply the default.
+            // 2. Preserve the user's wallpaper. NoteNOW does not fetch an unverified
+            // default image from the inherited SalsaNOW file host.
             Directory.CreateDirectory(userWallpaperDir);
-            Directory.CreateDirectory(defaultWallpaperDir);
-
             string wallpaper = FindUserWallpaper(userWallpaperDir);
-
             if (wallpaper == null)
-            {
-                string defaultWallpaper = Path.Combine(defaultWallpaperDir, "WallpaperWin11.jpg");
-                try
-                {
-                    using (var webClient = new WebClient())
-                    {
-                        await DownloadWallpaperFile(
-                            webClient,
-                            new Uri(NoteNowEndpoints.DefaultWallpaperImage),
-                            defaultWallpaper);
-                    }
-
-                    NoteLogger.Info("No user wallpaper set. Downloaded default wallpaper.");
-                }
-                catch (Exception ex)
-                {
-                    NoteLogger.Error("Failed to download default wallpaper: " + ex.Message);
-                }
-
-                wallpaper = File.Exists(defaultWallpaper) ? defaultWallpaper : null;
-            }
+                NoteLogger.Info("No NoteNOW wallpaper selected; leaving the current wallpaper unchanged.");
 
             DisableBackgroundOverrides();
 
