@@ -91,7 +91,7 @@ namespace NoteNOW
                 try
                 {
                     SafeZipExtractor.RunSelfTests();
-                    Console.WriteLine("SELF-TEST PASSED: ZIP extraction and manifest path validation.");
+                    Console.WriteLine("SELF-TEST PASSED: ZIP extraction, manifest paths, HTTPS URLs, and SHA-256 integrity.");
                     return;
                 }
                 catch (Exception ex)
@@ -200,7 +200,7 @@ namespace NoteNOW
             _ = BackgroundTasks.StartTerminateGFNExplorerShellAsync(cts.Token);
             _ = BackgroundTasks.StartEacWatcherAsync(cts.Token);
             _ = BackgroundTasks.StartBrickPreventionAsync(cts.Token);
-            _ = DotNetInstaller.StartDotNetInstallAsync(cts.Token);
+            // Automatic runtime downloads are disabled until Microsoft packages are pinned to trusted release metadata.
             _ = Task.Run(() => NvidiaManager.EnableRTX());
 
             Task installs = Task.WhenAll(
