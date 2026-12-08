@@ -9,16 +9,29 @@ if (-not $IsWindows -and $PSVersionTable.PSVersion.Major -ge 6) {
     throw "This key-generation script must run on Windows."
 }
 
-$repoRoot = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot ".."))
-$outputFull = [System.IO.Path]::GetFullPath($OutputDirectory).TrimEnd('\')
-$repoPrefix = $repoRoot.TrimEnd('\') + '\'
+$separator = [System.IO.Path]::DirectorySeparatorChar
+$alternateSeparator = [System.IO.Path]::AltDirectorySeparatorChar
+$trimChars = [char[]]@($separator, $alternateSeparator)
+$repoRoot = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot "..")).TrimEnd($trimChars)
+$outputFull = [System.IO.Path]::GetFullPath($OutputDirectory).TrimEnd($trimChars)
+$repoPrefix = $repoRoot + $separator
 
+if ($outputFull.Equals([System.IO.Path]::GetPathRoot($outputFull), [StringComparison]::OrdinalIgnoreCase)) {
+    throw "Signing key output directory cannot be a filesystem root."
+}
 if ($outputFull.Equals($repoRoot, [StringComparison]::OrdinalIgnoreCase) -or
     $outputFull.StartsWith($repoPrefix, [StringComparison]::OrdinalIgnoreCase)) {
     throw "Signing key material must be stored outside the NoteNOW repository."
 }
+if (Test-Path -LiteralPath $outputFull) {
+    throw "Signing key output directory already exists. Choose a new, empty directory."
+}
 
-New-Item -ItemType Directory -Path $outputFull -Force | Out-Null
+$parentDirectory = [System.IO.Path]::GetDirectoryName($outputFull)
+if (-not [string]::IsNullOrWhiteSpace($parentDirectory)) {
+    New-Item -ItemType Directory -Path $parentDirectory -Force | Out-Null
+}
+New-Item -ItemType Directory -Path $outputFull | Out-Null
 $privatePath = Join-Path $outputFull "NoteNOW-signing-private.xml"
 $publicPath = Join-Path $outputFull "NoteNOW-signing-public.xml"
 
