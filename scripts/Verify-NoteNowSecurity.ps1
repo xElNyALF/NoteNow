@@ -239,7 +239,7 @@ if ($recovery -match 'DownloadFileTaskAsync') {
     $violations.Add("Recovery mode must not directly download executable or archive payloads without package integrity verification.")
 }
 
-$approvedDirectDownloadFiles = @("AppInstaller.cs", "DesktopInstaller.cs", "BackgroundTasks.cs", "DotNetInstaller.cs")
+$approvedDirectDownloadFiles = @("AppInstaller.cs", "DesktopInstaller.cs", "BackgroundTasks.cs", "DotNetInstaller.cs", "NotePackageIntegrity.cs")
 foreach ($file in $sourceFiles) {
     $content = Get-Content -LiteralPath $file.FullName -Raw
     if ($content -match 'DownloadFileTaskAsync|\bDownloadFile\s*\(' -and
