@@ -164,13 +164,8 @@ namespace NoteNOW
                     if (needsInstall)
                     {
                         string zipFile = Path.Combine(globalDirectory, $"{desktop.name}_temp.zip");
-                        string verifiedZip;
-                        using (var wc = new WebClient())
-                        {
-                            wc.Headers.Add("Cache-Control", "no-cache");
-                            verifiedZip = await NotePackageIntegrity.DownloadVerifiedToTempAsync(
-                                wc, desktop.url, zipFile, desktop.sha256);
-                        }
+                        string verifiedZip = await NotePackageIntegrity.DownloadVerifiedToTempAsync(
+                            desktop.url, zipFile, desktop.sha256);
 
                         try
                         {
