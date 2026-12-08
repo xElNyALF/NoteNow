@@ -177,9 +177,9 @@ namespace NoteNOW
 
                         string targetPath = app.fileExtension == "zip"
                             ? NoteNowPaths.GetSafeChildPath(
-                                NoteNowPaths.GetSafeChildPath(globalDirectory, app.name, "Recovery application directory"),
+                                NoteNowPaths.GetSafeInstallDirectoryPath(globalDirectory, app.name, "Recovery application directory"),
                                 app.exeName, "Recovery executable path")
-                            : NoteNowPaths.GetSafeChildPath(globalDirectory, app.exeName, "Recovery executable path");
+                            : NoteNowPaths.GetSafeInstallRootFilePath(globalDirectory, app.exeName, "Recovery executable path");
 
                         RestoreDefaultShortcut(
                             globalDirectory,
