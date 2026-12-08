@@ -28,6 +28,10 @@
 - [x] Add a local RSA-3072 key generator that writes outside the repository and restricts private-key ACLs.
 - [x] Add an RSA/SHA-256 manifest-signing script that accepts a local key file or protected Actions secret.
 - [x] Parse and audit the signing scripts in Windows CI.
+- [x] Persist each catalog's accepted manifest sequence and payload digest atomically.
+- [x] Reject older manifest sequences and changed payloads that reuse an accepted sequence.
+- [x] Test state persistence, idempotent replay, rollback rejection, and corrupt state handling.
+
 
 - [ ] Generate and pin the NoteNOW production public key; keep its private key outside the repository.
 - [ ] Connect the signed-manifest verifier to every app, silent-app, desktop, and recovery package flow.
