@@ -83,8 +83,7 @@ namespace NoteNOW
                         if (isExe)
                         {
                             NoteLogger.Info("Downloading " + app.name);
-                            await DownloadAndSwapAsync(webClient, app.name, app.url, appExePath,
-                                path => NotePackageIntegrity.VerifyFile(path, app.sha256));
+                            await DownloadAndSwapAsync(app.name, app.url, appExePath, app.sha256);
                             EnsureDesktopShortcut(app.name, globalDirectory, desktopPath, appExePath, globalDirectory);
                             if (app.run == "true") StartCatalogApp(app.name, appExePath);
                             return;
@@ -107,7 +106,7 @@ namespace NoteNOW
 
                             string zipPath = $"{appDir}.zip";
                             string verifiedZip = await NotePackageIntegrity.DownloadVerifiedToTempAsync(
-                                webClient, app.url, zipPath, app.sha256);
+                                app.url, zipPath, app.sha256);
                             try
                             {
                                 NotePackageIntegrity.ExtractAndPromoteDirectory(verifiedZip, appDir);
@@ -144,19 +143,13 @@ namespace NoteNOW
         // If the current file is in use (running, or held open by the shell or antivirus) the current one is kept.
         // validate (optional) checks the downloaded file before it replaces anything.
         // Returns true when the new file is in place, false when the current one was kept because it's in use.
-        internal static async Task<bool> DownloadAndSwapAsync(WebClient webClient, string name, string url, string exePath, Func<string, bool> validate)
+        internal static async Task<bool> DownloadAndSwapAsync(string name, string url, string exePath, string expectedSha256)
         {
-            if (validate == null)
-                throw new InvalidOperationException("A package validator is required before installing a download.");
+            string downloaded = await NotePackageIntegrity.DownloadVerifiedToTempAsync(
+                url, exePath, expectedSha256);
 
-            string downloaded = exePath + "." + Guid.NewGuid().ToString("N") + ".download";
             try
             {
-                await webClient.DownloadFileTaskAsync(NoteNowEndpoints.RequireHttpsUri(url, "Download URL"), downloaded);
-
-                if (!validate(downloaded))
-                    throw new InvalidDataException("Downloaded package failed SHA-256 verification.");
-
                 for (int attempt = 1; ; attempt++)
                 {
                     try
@@ -287,7 +280,7 @@ namespace NoteNOW
                         {
                             string zip = NoteNowPaths.GetSafeChildPath(silentAppsPath, app.name + ".zip", "Silent application archive path");
                             string verifiedZip = await NotePackageIntegrity.DownloadVerifiedToTempAsync(
-                                webClient, app.url, zip, app.sha256);
+                                app.url, zip, app.sha256);
                             try
                             {
                                 NotePackageIntegrity.ExtractAndPromoteDirectory(verifiedZip, appFolder);
@@ -303,7 +296,7 @@ namespace NoteNOW
                         else
                         {
                             string verifiedFile = await NotePackageIntegrity.DownloadVerifiedToTempAsync(
-                                webClient, app.url, appPath, app.sha256);
+                                app.url, appPath, app.sha256);
                             try
                             {
                                 NotePackageIntegrity.PromoteFile(verifiedFile, appPath);
