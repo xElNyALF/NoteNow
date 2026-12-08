@@ -41,6 +41,48 @@ try {
         throw "Signed manifest envelope metadata is incorrect."
     }
 
+    $pinSandbox = Join-Path $testRoot "pin-sandbox"
+    $pinScripts = Join-Path $pinSandbox "scripts"
+    $pinTrustDirectory = Join-Path $pinSandbox "NoteNOW\Core"
+    New-Item -ItemType Directory -Path $pinScripts -Force | Out-Null
+    New-Item -ItemType Directory -Path $pinTrustDirectory -Force | Out-Null
+
+    Copy-Item -LiteralPath (Join-Path $PSScriptRoot "Pin-NoteNowPublicKey.ps1") -Destination (Join-Path $pinScripts "Pin-NoteNowPublicKey.ps1")
+
+    $trustTemplate = @'
+using System;
+using System.Collections.Generic;
+namespace NoteNOW
+{
+    internal static class NoteManifestTrust
+    {
+        private const string PinnedKeyId = "";
+        private const string PinnedPublicKeyXml = "";
+    }
+}
+'@
+    $trustPath = Join-Path $pinTrustDirectory "NoteManifestTrust.cs"
+    [System.IO.File]::WriteAllText($trustPath, $trustTemplate, [System.Text.UTF8Encoding]::new($false))
+
+    & (Join-Path $pinScripts "Pin-NoteNowPublicKey.ps1") -PublicKeyPath $publicKeyPath -KeyId "ci-pinned-key"
+    $pinnedTrust = [System.IO.File]::ReadAllText($trustPath)
+    if ($pinnedTrust -notmatch 'PinnedKeyId\s*=\s*"ci-pinned-key"' -or
+        $pinnedTrust -notmatch 'PinnedPublicKeyXml\s*=\s*"<RSAKeyValue>' -or
+        $pinnedTrust.Contains([System.IO.File]::ReadAllText($privateKeyPath))) {
+        throw "Public-key pinning did not write only the public RSA key."
+    }
+
+    $privateKeyRejected = $false
+    try {
+        & (Join-Path $pinScripts "Pin-NoteNowPublicKey.ps1") -PublicKeyPath $privateKeyPath -KeyId "ci-private-key"
+    }
+    catch {
+        $privateKeyRejected = $true
+    }
+    if (-not $privateKeyRejected) {
+        throw "Public-key pinning script accepted a private-key XML file."
+    }
+
     $publicXml = [System.IO.File]::ReadAllText($publicKeyPath)
     $payloadBytes = [Convert]::FromBase64String($envelope.payload)
     $signatureBytes = [Convert]::FromBase64String($envelope.signature)
