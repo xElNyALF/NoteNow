@@ -25,11 +25,10 @@ namespace NoteNOW
         {
             try
             {
-                string json;
-                using (var client = new WebClient())
-                    json = await client.DownloadStringTaskAsync(NoteNowEndpoints.RegistryListManifest);
-
-                RegistryBackupConfig config = JsonConvert.DeserializeObject<RegistryBackupConfig>(json);
+                RegistryBackupConfig config = await NoteSignedManifestCatalog.DownloadAndDeserializeAsync(
+                    NoteNowEndpoints.RegistryListManifest,
+                    "registry-backups",
+                    NoteCatalogValidators.ParseRegistryBackupConfig);
                 if (config == null || config.RegistryKeys == null || config.RegistryKeys.Count == 0)
                 {
                     NoteLogger.Error("Registry backup manifest is empty. System customization will not start.");
