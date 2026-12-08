@@ -25,6 +25,10 @@
 - [x] Add SHA-256 known-answer and mismatch self-tests to `--self-test`.
 - [x] Implement a generic RSA/SHA-256 signed-manifest verifier with key-ID allowlisting and sequence-floor checks.
 - [x] Add signed-manifest tests for valid signatures, tampering, unknown keys, and stale sequence values.
+- [x] Add a local RSA-3072 key generator that writes outside the repository and restricts private-key ACLs.
+- [x] Add an RSA/SHA-256 manifest-signing script that accepts a local key file or protected Actions secret.
+- [x] Parse and audit the signing scripts in Windows CI.
+
 - [ ] Generate and pin the NoteNOW production public key; keep its private key outside the repository.
 - [ ] Connect the signed-manifest verifier to every app, silent-app, desktop, and recovery package flow.
 - [ ] Persist trusted manifest sequence numbers to prevent rollback across application restarts.
