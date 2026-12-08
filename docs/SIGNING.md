@@ -55,7 +55,7 @@ The application never trusts a public key included in the downloaded envelope. I
 
 The public XML can be added to the application trust store after review. The private XML must remain outside Git.
 
-The current verifier accepts a caller-supplied dictionary of key IDs and public keys and checks a sequence floor. It does not yet persist the highest accepted sequence between application runs, and current installers are not yet wired to call it. Do not treat signed-manifest support as active until those two integration tasks are complete.
+The verifier accepts a caller-supplied dictionary of key IDs and public keys and checks a sequence floor. NoteManifestSequenceStore now persists the highest accepted sequence and payload digest per catalog, allows idempotent re-reads of the exact same manifest, and rejects rollbacks or a different payload reusing the same sequence. Its self-tests cover persistence, tampering, stale sequences, and corrupt state. However, current installers are not yet wired to call the verifier and sequence store. Do not treat signed-manifest support as active until that integration is complete.
 
 ## 5. Key lifecycle
 
