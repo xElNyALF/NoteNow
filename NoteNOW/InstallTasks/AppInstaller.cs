@@ -53,6 +53,7 @@ namespace NoteNOW
                         throw new InvalidDataException("Unsupported application extension for " + item.name + ".");
 
                     item.url = NoteNowEndpoints.RequireHttpsUri(item.url, "Application download URL").AbsoluteUri;
+                    item.sha256 = NotePackageIntegrity.NormalizeSha256(item.sha256, "Application package SHA-256");
                     if (string.IsNullOrWhiteSpace(item.run))
                         item.run = "false";
                     if (!string.Equals(item.run, "true", StringComparison.OrdinalIgnoreCase) &&
@@ -82,7 +83,8 @@ namespace NoteNOW
                         if (isExe)
                         {
                             NoteLogger.Info("Downloading " + app.name);
-                            await DownloadAndSwapAsync(webClient, app.name, app.url, appExePath);
+                            await DownloadAndSwapAsync(webClient, app.name, app.url, appExePath,
+                                path => NotePackageIntegrity.VerifyFile(path, app.sha256));
                             EnsureDesktopShortcut(app.name, globalDirectory, desktopPath, appExePath, globalDirectory);
                             if (app.run == "true") StartCatalogApp(app.name, appExePath);
                             return;
@@ -91,7 +93,7 @@ namespace NoteNOW
                         if (!isZip)
                             return;
 
-                        string versionKey = GetVersionKey(app.version);
+                        string versionKey = GetVersionKey(app.version) + "|" + app.sha256;
                         string versionMarkerFile = Path.Combine(appDir, ".version");
                         bool alreadyExists = Directory.Exists(appDir);
                         bool hasNewerVersion = HasRemoteUpdate(versionMarkerFile, versionKey);
@@ -103,13 +105,17 @@ namespace NoteNOW
                             else
                                 NoteLogger.Info("Installing " + app.name);
 
-                            if (alreadyExists)
-                                SafeDeleteDirectory(appDir);
-
                             string zipPath = $"{appDir}.zip";
-                            await webClient.DownloadFileTaskAsync(NoteNowEndpoints.RequireHttpsUri(app.url, "Application download URL"), zipPath);
-                            SafeZipExtractor.ExtractToDirectory(zipPath, appDir);
-                            System.IO.File.Delete(zipPath);
+                            string verifiedZip = await NotePackageIntegrity.DownloadVerifiedToTempAsync(
+                                webClient, app.url, zipPath, app.sha256);
+                            try
+                            {
+                                NotePackageIntegrity.ExtractAndPromoteDirectory(verifiedZip, appDir);
+                            }
+                            finally
+                            {
+                                try { System.IO.File.Delete(verifiedZip); } catch { }
+                            }
 
                             WriteVersionMarker(versionMarkerFile, versionKey);
                             EnsureDesktopShortcut(app.name, globalDirectory, desktopPath, appZipExe, Path.GetDirectoryName(appZipExe));
@@ -138,40 +144,43 @@ namespace NoteNOW
         // If the current file is in use (running, or held open by the shell or antivirus) the current one is kept.
         // validate (optional) checks the downloaded file before it replaces anything.
         // Returns true when the new file is in place, false when the current one was kept because it's in use.
-        internal static async Task<bool> DownloadAndSwapAsync(WebClient webClient, string name, string url, string exePath, Func<string, bool> validate = null)
+        internal static async Task<bool> DownloadAndSwapAsync(WebClient webClient, string name, string url, string exePath, Func<string, bool> validate)
         {
-            string downloaded = exePath + ".download";
-            await webClient.DownloadFileTaskAsync(NoteNowEndpoints.RequireHttpsUri(url, "Download URL"), downloaded);
+            if (validate == null)
+                throw new InvalidOperationException("A package validator is required before installing a download.");
 
-            if (validate != null && !validate(downloaded))
+            string downloaded = exePath + "." + Guid.NewGuid().ToString("N") + ".download";
+            try
             {
-                try { System.IO.File.Delete(downloaded); } catch { }
-                throw new InvalidDataException("the downloaded file is not valid (wrong size or not an exe)");
+                await webClient.DownloadFileTaskAsync(NoteNowEndpoints.RequireHttpsUri(url, "Download URL"), downloaded);
+
+                if (!validate(downloaded))
+                    throw new InvalidDataException("Downloaded package failed SHA-256 verification.");
+
+                for (int attempt = 1; ; attempt++)
+                {
+                    try
+                    {
+                        NotePackageIntegrity.PromoteFile(downloaded, exePath);
+                        return true;
+                    }
+                    catch (Exception ex) when ((ex is IOException || ex is UnauthorizedAccessException) && attempt < 5)
+                    {
+                        await Task.Delay(1000);
+                    }
+                    catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+                    {
+                        if (!File.Exists(exePath))
+                            throw;
+
+                        NoteLogger.Warn($"{name} is in use, kept the current {Path.GetFileName(exePath)}. It updates next launch. ({ex.Message})");
+                        return false;
+                    }
+                }
             }
-
-            for (int attempt = 1; ; attempt++)
+            finally
             {
-                try
-                {
-                    if (System.IO.File.Exists(exePath))
-                        System.IO.File.Delete(exePath);
-                    System.IO.File.Move(downloaded, exePath);
-                    return true;
-                }
-                catch (Exception ex) when ((ex is IOException || ex is UnauthorizedAccessException) && attempt < 5)
-                {
-                    await Task.Delay(1000);
-                }
-                catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
-                {
-                    try { System.IO.File.Delete(downloaded); } catch { }
-
-                    if (!System.IO.File.Exists(exePath))
-                        throw;
-
-                    NoteLogger.Warn($"{name} is in use, kept the current {Path.GetFileName(exePath)}. It updates next launch. ({ex.Message})");
-                    return false;
-                }
+                try { if (File.Exists(downloaded)) File.Delete(downloaded); } catch { }
             }
         }
 
@@ -228,25 +237,13 @@ namespace NoteNOW
                         throw new InvalidDataException("Invalid run flag for " + item.name + ".");
 
                     item.url = NoteNowEndpoints.RequireHttpsUri(item.url, "Silent application download URL").AbsoluteUri;
+                    item.sha256 = NotePackageIntegrity.NormalizeSha256(item.sha256, "Silent application package SHA-256");
                     item.archive = item.archive.ToLowerInvariant();
                     item.run = item.run.ToLowerInvariant();
                 }
 
-                // Clean up folders and files that are no longer present in the JSON definition
-                var allowedFolders = new HashSet<string>(apps.Where(a => a.archive == "true").Select(a => a.name), StringComparer.OrdinalIgnoreCase);
-                var allowedFiles = new HashSet<string>(apps.Where(a => a.fileExtension == "exe" || a.fileExtension == "bat").Select(a => $"{a.fileName}.{a.fileExtension}"), StringComparer.OrdinalIgnoreCase);
-
-                foreach (var dir in Directory.GetDirectories(silentAppsPath))
-                {
-                    if (!allowedFolders.Contains(Path.GetFileName(dir))) try { Directory.Delete(dir, true); } catch { }
-                }
-                foreach (var file in Directory.GetFiles(silentAppsPath))
-                {
-                    string name = Path.GetFileName(file);
-                    if (name.EndsWith(".version", StringComparison.OrdinalIgnoreCase))
-                        continue;
-                    if (!allowedFiles.Contains(name)) try { System.IO.File.Delete(file); } catch { }
-                }
+                // NoteNOW never deletes previously installed files based on a remote catalog.
+                // Obsolete packages are left untouched until a dedicated, user-confirmed cleanup flow exists.
 
                 var tasks = apps.Select(app => Task.Run(async () =>
                 {
@@ -288,23 +285,34 @@ namespace NoteNOW
 
                         if (isArchive)
                         {
-                            if (isOpenShell || hasNewerVersion)
-                                SafeDeleteDirectory(appFolder);
-
                             string zip = NoteNowPaths.GetSafeChildPath(silentAppsPath, app.name + ".zip", "Silent application archive path");
-                            if (!Directory.Exists(appFolder)) Directory.CreateDirectory(appFolder);
-
-                            await webClient.DownloadFileTaskAsync(NoteNowEndpoints.RequireHttpsUri(app.url, "Application download URL"), zip);
-                            SafeZipExtractor.ExtractToDirectory(zip, appFolder);
-                            System.IO.File.Delete(zip);
-                            WriteVersionMarker(versionMarkerFile, versionKey);
+                            string verifiedZip = await NotePackageIntegrity.DownloadVerifiedToTempAsync(
+                                webClient, app.url, zip, app.sha256);
+                            try
+                            {
+                                NotePackageIntegrity.ExtractAndPromoteDirectory(verifiedZip, appFolder);
+                            }
+                            finally
+                            {
+                                try { System.IO.File.Delete(verifiedZip); } catch { }
+                            }
+                            WriteVersionMarker(versionMarkerFile, versionKey + "|" + app.sha256);
 
                             if (app.run == "true") StartCatalogApp(app.name, appZipPath);
                         }
                         else
                         {
-                            await webClient.DownloadFileTaskAsync(NoteNowEndpoints.RequireHttpsUri(app.url, "Application download URL"), appPath);
-                            WriteVersionMarker(versionMarkerFile, versionKey);
+                            string verifiedFile = await NotePackageIntegrity.DownloadVerifiedToTempAsync(
+                                webClient, app.url, appPath, app.sha256);
+                            try
+                            {
+                                NotePackageIntegrity.PromoteFile(verifiedFile, appPath);
+                            }
+                            finally
+                            {
+                                try { if (File.Exists(verifiedFile)) File.Delete(verifiedFile); } catch { }
+                            }
+                            WriteVersionMarker(versionMarkerFile, versionKey + "|" + app.sha256);
 
                             if (app.run == "true")
                                 StartSilentApp(app.name, appPath, false);
