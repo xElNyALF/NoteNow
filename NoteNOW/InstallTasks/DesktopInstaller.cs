@@ -105,6 +105,7 @@ namespace NoteNOW
                     item.name = NoteNowPaths.GetSafeFileName(item.name, "Desktop name");
                     item.exeName = NoteNowPaths.GetSafeFileName(item.exeName, "Desktop executable name");
                     item.url = NoteNowEndpoints.RequireHttpsUri(item.url, "Desktop download URL").AbsoluteUri;
+                    item.sha256 = NotePackageIntegrity.NormalizeSha256(item.sha256, "Desktop package SHA-256");
                     if (string.IsNullOrWhiteSpace(item.run))
                         item.run = "false";
                     if (!string.Equals(item.run, "true", StringComparison.OrdinalIgnoreCase) &&
@@ -155,28 +156,33 @@ namespace NoteNOW
                     if (!needsInstall && File.Exists(versionMarkerFile))
                     {
                         string localVersion = File.ReadAllText(versionMarkerFile);
-                        if (localVersion != remoteFileName)
-                            needsInstall = true; // Version mismatch, trigger re-install
+                        if (localVersion != remoteFileName + "|" + desktop.sha256)
+                            needsInstall = true; // Filename or package digest changed.
                     }
 
                     // Perform installation/update
                     if (needsInstall)
                     {
-                        SafeDeleteDirectory(appDir);
-                        Directory.CreateDirectory(appDir);
-
                         string zipFile = Path.Combine(globalDirectory, $"{desktop.name}_temp.zip");
+                        string verifiedZip;
                         using (var wc = new WebClient())
                         {
                             wc.Headers.Add("Cache-Control", "no-cache");
-                            await wc.DownloadFileTaskAsync(NoteNowEndpoints.RequireHttpsUri(desktop.url, "Desktop download URL"), zipFile);
+                            verifiedZip = await NotePackageIntegrity.DownloadVerifiedToTempAsync(
+                                wc, desktop.url, zipFile, desktop.sha256);
                         }
 
-                        SafeZipExtractor.ExtractToDirectory(zipFile, appDir);
-                        if (File.Exists(zipFile)) File.Delete(zipFile);
+                        try
+                        {
+                            NotePackageIntegrity.ExtractAndPromoteDirectory(verifiedZip, appDir);
+                        }
+                        finally
+                        {
+                            try { if (File.Exists(verifiedZip)) File.Delete(verifiedZip); } catch { }
+                        }
 
-                        // Save the new version marker
-                        File.WriteAllText(versionMarkerFile, remoteFileName);
+                        // Record both upstream filename and verified package digest.
+                        File.WriteAllText(versionMarkerFile, remoteFileName + "|" + desktop.sha256);
                     }
 
                     // Universal Launch Logic
