@@ -18,9 +18,6 @@ namespace NoteNOW
         public const string RegistryListManifest = BaseUrl + "/ExplorerContents/jsons/RegistryList.json";
         public const string RegistryFilesManifest = BaseUrl + "/ExplorerContents/jsons/RegistryFiles.json";
         public const string GameSavePathsManifest = BaseUrl + "/jsons/GameSavesPaths.json";
-        public const string SteamOverlayWhitelist = BaseUrl + "/jsons/SteamOverlayWhitelist.txt";
-        public const string UsGMethodExecutable = BaseUrl + "/USG/UsgMethod.exe";
-        public const string SteamUiArchive = BaseUrl + "/USG/steamui.zip";
         public const string RecoveryAppsManifest = BaseUrl + "/jsons/apps.json";
         public const string ExplorerPlusPlusExecutable = BaseUrl + "/exes/Explorer%2B%2B.exe";
         public const string SystemInformerArchive = BaseUrl + "/zips/System.Informer.zip";

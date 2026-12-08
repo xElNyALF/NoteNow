@@ -33,12 +33,9 @@ namespace NoteNOW
         private static DateTime _appliedConfigWriteTime = DateTime.MinValue;
         private static string _lastConfigError;
 
-        public static bool TryReadHostFlags(out bool steamSilentLaunch, out bool bingWallpaper, out bool steamInput, out bool salsaSteam)
+        public static bool TryReadHostFlags(out bool bingWallpaper)
         {
-            steamSilentLaunch = false;
             bingWallpaper = false;
-            steamInput = false;
-            salsaSteam = false;
             if (!File.Exists(ConfigPath))
             {
                 NoteLogger.Warn(ConfigPath + " not found. Using default settings (64-bit Steam off).");
@@ -63,10 +60,7 @@ namespace NoteNOW
                 return false;
             }
 
-            steamSilentLaunch = settings.SteamSilentLaunch == true;
             bingWallpaper = settings.BingWallpaper == true;
-            steamInput = settings.SteamInput == true;
-            salsaSteam = settings.SalsaSteam == true;
             return true;
         }
 
@@ -469,7 +463,7 @@ namespace NoteNOW
             try
             {
                 StopTranslucentTb();
-                SteamDetach.StartClean(new ProcessStartInfo
+                NoteProcessLauncher.Start(new ProcessStartInfo
                 {
                     FileName = TranslucentTbExe,
                     WorkingDirectory = TranslucentTbFolder,
@@ -723,7 +717,7 @@ namespace NoteNOW
         {
             try
             {
-                SteamDetach.StartClean(new ProcessStartInfo
+                NoteProcessLauncher.Start(new ProcessStartInfo
                 {
                     FileName = browserPath,
                     Arguments = "\"" + targetUrl + "\"",
@@ -1028,7 +1022,7 @@ namespace NoteNOW
                     lines[i] = associations[i].Key + ", " + associations[i].Value;
 
                 File.WriteAllLines(configFile, lines);
-                using (var process = SteamDetach.StartClean(new ProcessStartInfo
+                using (var process = NoteProcessLauncher.Start(new ProcessStartInfo
                 {
                     FileName = setUserFta,
                     Arguments = "\"" + configFile + "\"",
@@ -1064,7 +1058,7 @@ namespace NoteNOW
         {
             try
             {
-                using (var process = SteamDetach.StartClean(new ProcessStartInfo
+                using (var process = NoteProcessLauncher.Start(new ProcessStartInfo
                 {
                     FileName = setUserFta,
                     Arguments = extension + " " + progId,
@@ -1138,18 +1132,8 @@ namespace NoteNOW
             [JsonProperty("taskbarFullTransparency")]
             public bool? TaskbarFullTransparency { get; set; }
 
-            [JsonProperty("steamSilentLaunch")]
-            public bool? SteamSilentLaunch { get; set; }
-
-            [JsonProperty("steamInput")]
-            public bool? SteamInput { get; set; }
-
             [JsonProperty("bingWallpaper")]
             public bool? BingWallpaper { get; set; }
-
-            // "64-bit Steam (SalsaSteam)" toggle on the Startup page. Missing = off.
-            [JsonProperty("salsaSteam")]
-            public bool? SalsaSteam { get; set; }
         }
 
         private sealed class SalsaNowAssociation

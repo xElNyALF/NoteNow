@@ -36,18 +36,23 @@ namespace NoteNOW
 
             bool diagnosticsMode = false;
             bool selfTestMode = false;
+            bool allowRemoteAppLaunch = false;
             for (int i = 0; i < args.Length; i++)
             {
                 if (args[i].Equals("--diagnostics", StringComparison.OrdinalIgnoreCase))
                     diagnosticsMode = true;
                 if (args[i].Equals("--self-test", StringComparison.OrdinalIgnoreCase))
                     selfTestMode = true;
+                if (args[i].Equals("--allow-remote-app-launch", StringComparison.OrdinalIgnoreCase))
+                    allowRemoteAppLaunch = true;
 
                 if ((args[i] == "--apps-json" || args[i] == "-a") && i + 1 < args.Length)
                 {
                     customAppsJsonPath = args[i + 1]; i++;
                 }
             }
+
+            NoteExecutionPolicy.AllowRemoteCatalogLaunch = allowRemoteAppLaunch;
 
             Console.WriteLine(noteNowTitle);
             Console.WriteLine("Non-commercial community fork of SalsaNOW. Not an official NVIDIA product.");
@@ -84,9 +89,7 @@ namespace NoteNOW
                 return;
             }
 
-            // This remains mandatory inside the supported GeForce NOW session.
-            // Do not alter the environment inherited by Steam or SalsaSteam.
-            SteamDetach.RemoveSteamEnvironments();
+            // The supported runtime is restricted to the detected GeForce NOW session.
 
             ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12 | SecurityProtocolType.Tls13;
             // Keep the platform's normal TLS certificate-chain and hostname validation enabled.
@@ -137,7 +140,6 @@ namespace NoteNOW
             await Startup();
 
             // Overlay stays loaded. Drop its process hooks before anything else is started.
-            SteamDetach.DisarmOverlay();
 
             // Load configuration once to share settings across modules
             NoteSettings.Load();
@@ -160,8 +162,7 @@ namespace NoteNOW
             Task installs = Task.WhenAll(
                 DesktopInstaller.DesktopInstallAsync(globalDirectory),
                 AppInstaller.AppsInstallAsync(globalDirectory, customAppsJsonPath),
-                AppInstaller.AppsInstallSilentAsync(globalDirectory),
-                StartSteamAsync(globalDirectory)
+                AppInstaller.AppsInstallSilentAsync(globalDirectory)
             );
 
             await installs;
@@ -197,31 +198,6 @@ namespace NoteNOW
             Console.WriteLine("No network requests were made.");
         }
 
-        // SalsaSteamStartup.exe is installed and its desktop shortcut is made on every launch.
-        // salsaSteam off (default): points Steam registry entries back at the original Steam if they still name
-        // SalsaSteam, leaves SalsaSteam games where they are, then starts normal Steam the usual way
-        // (UsgMethod.exe, steamui.zip). SalsaSteamStartup is not started.
-        // salsaSteam on: none of that. SalsaSteam's games and registry are left alone and SalsaSteamLauncher
-        // starts SalsaSteamStartup.exe, which launches 64-bit SalsaSteam.
-        static async Task StartSteamAsync(string globalDirectory)
-        {
-            if (NoteSettings.SalsaSteam)
-            {
-                await SalsaSteamLauncher.RunAsync(globalDirectory);
-                return;
-            }
-
-            await Task.WhenAll(
-                SalsaSteamLauncher.InstallAsync(globalDirectory),
-                StartOriginalSteamAsync(globalDirectory));
-        }
-
-        static async Task StartOriginalSteamAsync(string globalDirectory)
-        {
-            await SalsaSteamRevert.RunAsync();
-            await SteamManager.ShutdownServerAsync(globalDirectory);
-        }
-
         // Held for the whole run; the legacy mutex name also detects an active SalsaNOW process.
         private const string InstanceMutexName = @"Local\SalsaNOW.SingleInstance";
         private static Mutex instanceMutex;
@@ -252,7 +228,6 @@ namespace NoteNOW
 
                 // Initialize local logging after resolving the NoteNOW-owned root.
                 NoteLogger.Initialize(globalDirectory);
-                SteamDetach.LogDisarmResult();
                 NoteLogger.Info($"NoteNOW data directory ready: {globalDirectory}");
             }
             catch (Exception ex)

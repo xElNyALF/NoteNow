@@ -13,6 +13,12 @@ Settings, Waterfox, TranslucentTB, and the PowerShell directory are resolved ben
 
 Some application catalogs and downloadable payloads are still served by the upstream `salsanowfiles.work` infrastructure; see [EXTERNAL_RESOURCES.md](EXTERNAL_RESOURCES.md).
 
+## Disabled inherited Steam components
+
+The active NoteNOW project no longer compiles the inherited Steam overlay memory-hook/injection module or the legacy Steam proxy-bypass / binary-replacement modules. NoteNOW does not patch another process's memory or replace Steam's installed UI files. Steam should be launched through its normal supported launcher.
+
+Remote catalog auto-launch is disabled by default; see the README for the explicit per-run opt-in flag.
+
 ## Important
 
 Until these locations and remote manifests are migrated and tested, do **not** run NoteNOW and SalsaNOW side-by-side in the same session. They can refer to the same settings, installation folders, registry state, Steam files, and background processes.

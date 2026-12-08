@@ -128,7 +128,7 @@ namespace NoteNOW
             }
 
             Console.Clear();
-            SteamDetach.StartClean(new ProcessStartInfo
+            NoteProcessLauncher.Start(new ProcessStartInfo
             {
                 FileName = "cmd.exe",
                 Arguments = "/c start \"\" \"" + Process.GetCurrentProcess().MainModule.FileName + "\""
@@ -194,7 +194,7 @@ namespace NoteNOW
 
                 Console.Clear();
 
-                SteamDetach.StartClean(new ProcessStartInfo { FileName = "cmd.exe", Arguments = "/c start \"\" \"" + Process.GetCurrentProcess().MainModule.FileName + "\"" });
+                NoteProcessLauncher.Start(new ProcessStartInfo { FileName = "cmd.exe", Arguments = "/c start \"\" \"" + Process.GetCurrentProcess().MainModule.FileName + "\"" });
                 Environment.Exit(0);
             }
             catch (Exception ex)
@@ -270,7 +270,7 @@ namespace NoteNOW
                         destination);
                 }
 
-                SteamDetach.StartClean(new ProcessStartInfo { FileName = destination });
+                NoteProcessLauncher.Start(new ProcessStartInfo { FileName = destination });
 
                 NoteLogger.Info("Explorer++ downloaded successfully.");
             }
@@ -308,7 +308,7 @@ namespace NoteNOW
 
                 File.Delete(zipPath);
 
-                SteamDetach.StartClean(new ProcessStartInfo { FileName = systemInformerExePath });
+                NoteProcessLauncher.Start(new ProcessStartInfo { FileName = systemInformerExePath });
             }
             catch (Exception ex)
             {

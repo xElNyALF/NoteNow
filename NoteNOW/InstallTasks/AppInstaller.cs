@@ -53,13 +53,14 @@ namespace NoteNOW
                         throw new InvalidDataException("Unsupported application extension for " + item.name + ".");
 
                     item.url = NoteNowEndpoints.RequireHttpsUri(item.url, "Application download URL").AbsoluteUri;
+                    if (string.IsNullOrWhiteSpace(item.run))
+                        item.run = "false";
+                    if (!string.Equals(item.run, "true", StringComparison.OrdinalIgnoreCase) &&
+                        !string.Equals(item.run, "false", StringComparison.OrdinalIgnoreCase))
+                        throw new InvalidDataException("Invalid run flag for " + item.name + ".");
+                    item.run = item.run.ToLowerInvariant();
                 }
 
-                // SalsaSteamStartup.exe is installed by SalsaSteamLauncher on every launch, and started only when
-                // 64-bit Steam is on. Here it only hands over the entry's url and version.
-                Apps salsaSteamEntry = apps.FirstOrDefault(SalsaSteamLauncher.IsSalsaSteamStartup);
-                SalsaSteamLauncher.SetAppEntry(salsaSteamEntry);
-                apps = apps.Where(app => !SalsaSteamLauncher.IsSalsaSteamStartup(app)).ToList();
 
                 var tasks = apps.Select(app => Task.Run(async () =>
                 {
@@ -83,7 +84,7 @@ namespace NoteNOW
                             NoteLogger.Info("Downloading " + app.name);
                             await DownloadAndSwapAsync(webClient, app.name, app.url, appExePath);
                             EnsureDesktopShortcut(app.name, globalDirectory, desktopPath, appExePath, globalDirectory);
-                            if (app.run == "true") SteamDetach.StartClean(new ProcessStartInfo { FileName = appExePath });
+                            if (app.run == "true") StartCatalogApp(app.name, appExePath);
                             return;
                         }
 
@@ -112,13 +113,13 @@ namespace NoteNOW
 
                             WriteVersionMarker(versionMarkerFile, versionKey);
                             EnsureDesktopShortcut(app.name, globalDirectory, desktopPath, appZipExe, Path.GetDirectoryName(appZipExe));
-                            if (app.run == "true") SteamDetach.StartClean(new ProcessStartInfo { FileName = appZipExe });
+                            if (app.run == "true") StartCatalogApp(app.name, appZipExe);
                         }
                         else
                         {
                             NoteLogger.Info($"{app.name} already exists. Skipping download and respecting user desktop layout.");
                             EnsureDesktopShortcut(app.name, globalDirectory, desktopPath, appZipExe, Path.GetDirectoryName(appZipExe));
-                            if (app.run == "true") SteamDetach.StartClean(new ProcessStartInfo { FileName = appZipExe });
+                            if (app.run == "true") NoteProcessLauncher.Start(new ProcessStartInfo { FileName = appZipExe });
                         }
                     }
                     }
@@ -131,11 +132,6 @@ namespace NoteNOW
                 await Task.WhenAll(tasks);
             }
             catch (Exception ex) { NoteLogger.Error($"Apps list ({jsonUrl}) failed: {DescribeError(ex)}"); }
-            finally
-            {
-                // Apps list failed or has no SalsaSteam entry: don't keep SalsaSteamLauncher waiting.
-                SalsaSteamLauncher.SetAppEntry(null);
-            }
         }
 
         // Downloads next to the file first and swaps it in, so a failed or blocked download never leaves a broken file.
@@ -232,6 +228,8 @@ namespace NoteNOW
                         throw new InvalidDataException("Invalid run flag for " + item.name + ".");
 
                     item.url = NoteNowEndpoints.RequireHttpsUri(item.url, "Silent application download URL").AbsoluteUri;
+                    item.archive = item.archive.ToLowerInvariant();
+                    item.run = item.run.ToLowerInvariant();
                 }
 
                 // Clean up folders and files that are no longer present in the JSON definition
@@ -278,7 +276,7 @@ namespace NoteNOW
                             if (app.run == "true")
                             {
                                 string runPath = isArchive ? appZipPath : appPath;
-                                StartSilentApp(runPath, isArchive);
+                                StartSilentApp(app.name, runPath, isArchive);
                             }
                             return;
                         }
@@ -301,7 +299,7 @@ namespace NoteNOW
                             System.IO.File.Delete(zip);
                             WriteVersionMarker(versionMarkerFile, versionKey);
 
-                            if (app.run == "true") SteamDetach.StartClean(new ProcessStartInfo { FileName = appZipPath });
+                            if (app.run == "true") StartCatalogApp(app.name, appZipPath);
                         }
                         else
                         {
@@ -309,7 +307,7 @@ namespace NoteNOW
                             WriteVersionMarker(versionMarkerFile, versionKey);
 
                             if (app.run == "true")
-                                StartSilentApp(appPath, false);
+                                StartSilentApp(app.name, appPath, false);
                         }
                     }
                 })).ToList();
@@ -363,12 +361,31 @@ namespace NoteNOW
                 version.Revision < 0 ? 0 : version.Revision);
         }
 
-        private static void StartSilentApp(string path, bool useShellExecute)
+        private static void StartCatalogApp(string appName, string executablePath)
+        {
+            if (!NoteExecutionPolicy.AllowRemoteCatalogLaunch)
+            {
+                NoteLogger.Warn("Not auto-launching catalog app " + appName +
+                    ". Review its source, then relaunch with --allow-remote-app-launch to opt in.");
+                return;
+            }
+
+            NoteProcessLauncher.Start(new ProcessStartInfo { FileName = executablePath });
+        }
+
+        private static void StartSilentApp(string appName, string path, bool useShellExecute)
         {
             if (!System.IO.File.Exists(path))
                 return;
 
-            SteamDetach.StartClean(new ProcessStartInfo
+            if (!NoteExecutionPolicy.AllowRemoteCatalogLaunch)
+            {
+                NoteLogger.Warn("Not auto-launching silent catalog app " + appName +
+                    ". Review its source, then relaunch with --allow-remote-app-launch to opt in.");
+                return;
+            }
+
+            NoteProcessLauncher.Start(new ProcessStartInfo
             {
                 FileName = path,
                 CreateNoWindow = !useShellExecute,

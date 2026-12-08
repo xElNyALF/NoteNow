@@ -50,6 +50,12 @@ The Windows CI workflow runs `scripts/Verify-NoteNowSecurity.ps1` before compila
 
 These checks are guardrails, not a substitute for a full security audit or runtime testing.
 
+## Disabled inherited Steam components
+
+The active NoteNOW project excludes the inherited Steam proxy-bypass workflow, Steam-specific binary replacement, and overlay process-memory patching/injection code. The project uses a narrow process launcher that does not rewrite child environment variables or modify another process. Steam continues to be managed by its normal supported launcher.
+
+Automatic launching of catalog apps and desktop shells is disabled by default. A user must explicitly pass `--allow-remote-app-launch` after reviewing the catalog and the packages it references.
+
 ## Distribution gate
 
 Do not publish NoteNOW binaries until the TLS fix is built and tested, external downloads are integrity-verified, and high-impact system changes have been reviewed.

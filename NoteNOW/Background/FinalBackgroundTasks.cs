@@ -143,7 +143,7 @@ namespace NoteNOW
         {
             try
             {
-                using (Process process = SteamDetach.StartClean(new ProcessStartInfo
+                using (Process process = NoteProcessLauncher.Start(new ProcessStartInfo
                 {
                     FileName = "reg.exe",
                     Arguments = "add \"HKCU\\Software\\Classes\\CLSID\\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\\InprocServer32\" /f /ve",
@@ -298,7 +298,7 @@ namespace NoteNOW
             {
                 try
                 {
-                    Process import = SteamDetach.StartClean(new ProcessStartInfo
+                    Process import = NoteProcessLauncher.Start(new ProcessStartInfo
                     {
                         FileName = startMenu,
                         Arguments = "-xml \"" + menuXml + "\"",
@@ -322,14 +322,13 @@ namespace NoteNOW
                 FileName = startMenu,
                 WorkingDirectory = openShellDir
             };
-            SteamDetach.ApplyCleanEnvironment(start);
 
             bool retry = false;
             while (!IsOpenShellRunning())
             {
                 try
                 {
-                    Process.Start(start);
+                    NoteProcessLauncher.Start(start);
                     if (retry)
                         NoteLogger.Warn("Open-Shell exited. Starting it again.");
                     else

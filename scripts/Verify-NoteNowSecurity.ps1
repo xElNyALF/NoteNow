@@ -58,16 +58,45 @@ foreach ($file in $sourceFiles) {
 $programPath = Join-Path $sourceRoot "Program.cs"
 $program = Get-Content -LiteralPath $programPath -Raw
 $diagnosticsIndex = $program.IndexOf('"--diagnostics"', [StringComparison]::Ordinal)
+$selfTestIndex = $program.IndexOf('"--self-test"', [StringComparison]::Ordinal)
 $environmentGuardIndex = $program.IndexOf('if (!Directory.Exists(@"C:\Asgard"))', [StringComparison]::Ordinal)
-$overlayStartIndex = $program.IndexOf("SteamDetach.RemoveSteamEnvironments();", [StringComparison]::Ordinal)
+$launchGateIndex = $program.IndexOf('NoteExecutionPolicy.AllowRemoteCatalogLaunch = allowRemoteAppLaunch;', [StringComparison]::Ordinal)
 
-if ($diagnosticsIndex -lt 0 -or $environmentGuardIndex -lt 0 -or $overlayStartIndex -lt 0) {
-    $violations.Add("Startup preflight is missing diagnostics or environment-guard code.")
+if ($diagnosticsIndex -lt 0 -or $selfTestIndex -lt 0 -or $environmentGuardIndex -lt 0 -or $launchGateIndex -lt 0) {
+    $violations.Add("Startup preflight, explicit launch policy, or GeForce NOW environment guard is missing.")
 }
-elseif (-not ($diagnosticsIndex -lt $environmentGuardIndex -and $environmentGuardIndex -lt $overlayStartIndex)) {
-    $violations.Add("Diagnostics and GeForce NOW environment checks must precede Steam overlay monitoring.")
+elseif (-not ($diagnosticsIndex -lt $environmentGuardIndex -and $selfTestIndex -lt $environmentGuardIndex)) {
+    $violations.Add("Diagnostics and self-tests must be evaluated before entering the GeForce NOW runtime.")
 }
 
+$blockedRuntimePatterns = @(
+    @{ Name = "Steam overlay / process environment module"; Pattern = '\bSteamDetach\b' },
+    @{ Name = "legacy Steam proxy manager"; Pattern = '\bSteamManager\b' },
+    @{ Name = "legacy SalsaSteam launcher"; Pattern = '\bSalsaSteamLauncher\b|\bSalsaSteamRevert\b' },
+    @{ Name = "process memory modification / injection API"; Pattern = '\b(?:OpenProcess|WriteProcessMemory|CreateRemoteThread|VirtualProtect|SuspendThread|ResumeThread)\s*\(' }
+)
+foreach ($file in $sourceFiles) {
+    $content = Get-Content -LiteralPath $file.FullName -Raw
+    foreach ($rule in $blockedRuntimePatterns) {
+        if ($content -match $rule.Pattern) {
+            $violations.Add("$($rule.Name) is present in active NoteNOW source: $($file.FullName)")
+        }
+    }
+}
+
+$launcherPath = Join-Path $sourceRoot "Core\NoteProcessLauncher.cs"
+$executionPolicyPath = Join-Path $sourceRoot "Core\NoteExecutionPolicy.cs"
+foreach ($path in @($launcherPath, $executionPolicyPath)) {
+    if (-not (Test-Path -LiteralPath $path -PathType Leaf)) {
+        $violations.Add("Required safe process / launch policy component is missing: $path")
+    }
+}
+$project = Get-Content -LiteralPath $projectPath -Raw
+foreach ($legacyType in @("SteamDetach", "SteamManager", "SalsaSteamLauncher", "SalsaSteamRevert")) {
+    if ($project -match [regex]::Escape($legacyType)) {
+        $violations.Add("Legacy Steam component is still included in the NoteNOW project: $legacyType")
+    }
+}
 $zipExtractorPath = Join-Path $sourceRoot "Core\SafeZipExtractor.cs"
 if (-not (Test-Path -LiteralPath $zipExtractorPath -PathType Leaf)) {
     $violations.Add("SafeZipExtractor.cs is missing.")

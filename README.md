@@ -50,6 +50,7 @@ Run `NoteNOW.exe --diagnostics` to print the application version, process archit
 
 - `NoteNOW.exe --diagnostics` — read-only environment report.
 - `NoteNOW.exe --self-test` — temporary-file tests for safe ZIP extraction, manifest paths, and HTTPS URLs.
+- `NoteNOW.exe --allow-remote-app-launch` — explicitly opts into launching apps marked for automatic launch in remote catalogs. Review their source and publisher before using this option.
 
 Both commands return without entering the GeForce NOW runtime workflow.
 

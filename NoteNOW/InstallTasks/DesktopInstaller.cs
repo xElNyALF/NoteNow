@@ -105,6 +105,12 @@ namespace NoteNOW
                     item.name = NoteNowPaths.GetSafeFileName(item.name, "Desktop name");
                     item.exeName = NoteNowPaths.GetSafeFileName(item.exeName, "Desktop executable name");
                     item.url = NoteNowEndpoints.RequireHttpsUri(item.url, "Desktop download URL").AbsoluteUri;
+                    if (string.IsNullOrWhiteSpace(item.run))
+                        item.run = "false";
+                    if (!string.Equals(item.run, "true", StringComparison.OrdinalIgnoreCase) &&
+                        !string.Equals(item.run, "false", StringComparison.OrdinalIgnoreCase))
+                        throw new InvalidDataException("Invalid desktop run flag for " + item.name + ".");
+                    item.run = item.run.ToLowerInvariant();
                 }
 
                 // Only close CustomExplorer processes whose executable is inside a NoteNOW-managed desktop folder.
@@ -176,6 +182,13 @@ namespace NoteNOW
                     // Universal Launch Logic
                     if (string.Equals(desktop.run, "true", StringComparison.OrdinalIgnoreCase))
                     {
+                        if (!NoteExecutionPolicy.AllowRemoteCatalogLaunch)
+                        {
+                            NoteLogger.Warn("Desktop shell " + desktop.name +
+                                " was installed but not started. Review its source, then relaunch with --allow-remote-app-launch to opt in.");
+                            continue;
+                        }
+
                         string exePath = NoteNowPaths.GetSafeChildPath(appDir, desktop.exeName, "Desktop executable path");
 
                         NoteLogger.Info("Starting desktop app: " + exePath);
@@ -200,7 +213,7 @@ namespace NoteNOW
 
         private static void StartDesktopProcess(string exePath, string workingDirectory)
         {
-            SteamDetach.StartClean(new ProcessStartInfo
+            NoteProcessLauncher.Start(new ProcessStartInfo
             {
                 FileName = exePath,
                 WorkingDirectory = workingDirectory,

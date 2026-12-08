@@ -44,7 +44,7 @@ namespace NoteNOW
                     {
                         NoteLogger.Info("Restoring registry: " + entry.Key);
 
-                        using (Process process = SteamDetach.StartClean(new ProcessStartInfo
+                        using (Process process = NoteProcessLauncher.Start(new ProcessStartInfo
                         {
                             FileName = "reg.exe",
                             Arguments = $"import \"{file}\"",
@@ -75,7 +75,7 @@ namespace NoteNOW
                             {
                                 string file = Path.Combine(backupDir, entry.File);
 
-                                using (Process process = SteamDetach.StartClean(new ProcessStartInfo
+                                using (Process process = NoteProcessLauncher.Start(new ProcessStartInfo
                                 {
                                     FileName = "reg.exe",
                                     Arguments = $"export \"{entry.Key}\" \"{file}\" /y",
@@ -139,7 +139,7 @@ namespace NoteNOW
                         entry.Url,
                         regFile);
 
-                    using (Process process = SteamDetach.StartClean(
+                    using (Process process = NoteProcessLauncher.Start(
                         new ProcessStartInfo
                         {
                             FileName = "reg.exe",
@@ -266,7 +266,7 @@ namespace NoteNOW
 
         private static void RunHiddenCmd(string args)
         {
-            SteamDetach.StartClean(new ProcessStartInfo("cmd.exe", args)
+            NoteProcessLauncher.Start(new ProcessStartInfo("cmd.exe", args)
             {
                 UseShellExecute = false,
                 CreateNoWindow = true
