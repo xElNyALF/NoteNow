@@ -36,7 +36,9 @@ namespace NoteNOW
 
             bool diagnosticsMode = false;
             bool selfTestMode = false;
+            bool enableSystemCustomization = false;
             bool allowRemoteAppLaunch = false;
+            bool showHelp = false;
             for (int i = 0; i < args.Length; i++)
             {
                 if (args[i].Equals("--diagnostics", StringComparison.OrdinalIgnoreCase))
@@ -45,6 +47,11 @@ namespace NoteNOW
                     selfTestMode = true;
                 if (args[i].Equals("--allow-remote-app-launch", StringComparison.OrdinalIgnoreCase))
                     allowRemoteAppLaunch = true;
+                if (args[i].Equals("--enable-system-customization", StringComparison.OrdinalIgnoreCase))
+                    enableSystemCustomization = true;
+                if (args[i].Equals("--help", StringComparison.OrdinalIgnoreCase) ||
+                    args[i].Equals("-h", StringComparison.OrdinalIgnoreCase))
+                    showHelp = true;
 
                 if ((args[i] == "--apps-json" || args[i] == "-a") && i + 1 < args.Length)
                 {
@@ -53,6 +60,20 @@ namespace NoteNOW
             }
 
             NoteExecutionPolicy.AllowRemoteCatalogLaunch = allowRemoteAppLaunch;
+
+            if (showHelp)
+            {
+                Console.WriteLine("Usage:");
+                Console.WriteLine("  NoteNOW.exe --diagnostics");
+                Console.WriteLine("  NoteNOW.exe --self-test");
+                Console.WriteLine("  NoteNOW.exe --enable-system-customization");
+                Console.WriteLine("  NoteNOW.exe --enable-system-customization --allow-remote-app-launch");
+                Console.WriteLine("  Optional: --apps-json <path>");
+                Console.WriteLine();
+                Console.WriteLine("System customization is opt-in and requires an interactive APPLY confirmation.");
+                Console.WriteLine("Remote catalog apps are not auto-launched unless explicitly opted in.");
+                return;
+            }
 
             Console.WriteLine(noteNowTitle);
             Console.WriteLine("Non-commercial community fork of SalsaNOW. Not an official NVIDIA product.");
@@ -81,6 +102,14 @@ namespace NoteNOW
                 }
             }
 
+            // A normal invocation is read-only. The complete workflow must be explicitly enabled.
+            if (!enableSystemCustomization)
+            {
+                Console.WriteLine("NoteNOW is in safe mode. No installs, registry writes, desktop changes, or background services were started.");
+                Console.WriteLine("Use --enable-system-customization only after reviewing the project and its upstream dependencies.");
+                return;
+            }
+
             // Reject unsupported environments before starting any process/overlay monitoring.
             if (!Directory.Exists(@"C:\Asgard"))
             {
@@ -90,6 +119,17 @@ namespace NoteNOW
             }
 
             // The supported runtime is restricted to the detected GeForce NOW session.
+
+            // Require a second, interactive confirmation before making system-level changes.
+            Console.WriteLine("WARNING: this mode may change desktop settings, registry values, shortcuts, and installed files.");
+            Console.WriteLine("It is intended only for a supported, disposable GeForce NOW session.");
+            Console.Write("Type APPLY to continue: ");
+            string confirmation = Console.ReadLine();
+            if (!string.Equals(confirmation, "APPLY", StringComparison.Ordinal))
+            {
+                Console.WriteLine("Confirmation not received. No system customization was started.");
+                return;
+            }
 
             ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12 | SecurityProtocolType.Tls13;
             // Keep the platform's normal TLS certificate-chain and hostname validation enabled.

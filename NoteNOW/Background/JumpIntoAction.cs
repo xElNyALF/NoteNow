@@ -92,6 +92,24 @@ namespace NoteNOW
             NoteLogger.Info("Jump into action started " + path + ".");
         }
 
+        private static bool TargetsSteamProtocol(string path)
+        {
+            if (path.StartsWith("steam://", StringComparison.OrdinalIgnoreCase))
+                return true;
+
+            if (!path.EndsWith(".url", StringComparison.OrdinalIgnoreCase))
+                return false;
+
+            try
+            {
+                return File.ReadAllText(path).IndexOf("steam://", StringComparison.OrdinalIgnoreCase) >= 0;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
         // Only the normal Steam client is supported for steam:// links.
         private static async Task RunSteamProtocolAsync(string target)
         {

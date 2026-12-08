@@ -46,10 +46,15 @@ NoteNOW uses its own runtime root (`I:\Apps\NoteNOW` on the GFN drive, or `%LOCA
 
 Run `NoteNOW.exe --diagnostics` to print the application version, process architecture, GeForce NOW marker status, available drives, and NoteNOW data path. This mode does not start Steam overlay monitoring, modify files or registry values, or make network requests.
 
+## Safe startup
+
+Running `NoteNOW.exe` without arguments stays in safe mode and exits without changing Windows. The GeForce NOW customization workflow requires `--enable-system-customization` and a typed `APPLY` confirmation. Review the project and its upstream dependencies before opting in.
+
 ## Validation commands
 
 - `NoteNOW.exe --diagnostics` — read-only environment report.
 - `NoteNOW.exe --self-test` — temporary-file tests for safe ZIP extraction, manifest paths, and HTTPS URLs.
+- `NoteNOW.exe --enable-system-customization` — explicitly enables the GeForce NOW customization workflow after a typed confirmation.
 - `NoteNOW.exe --allow-remote-app-launch` — explicitly opts into launching apps marked for automatic launch in remote catalogs. Review their source and publisher before using this option.
 
 Both commands return without entering the GeForce NOW runtime workflow.

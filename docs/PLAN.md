@@ -19,6 +19,7 @@
 - [x] Add automated ZIP/path/URL self-tests to Windows CI.
 - [x] Remove inherited Steam overlay memory-hook/injection and Steam proxy-bypass modules from the active NoteNOW build.
 - [x] Require explicit opt-in before remote application catalogs can auto-launch a process.
+- [x] Make default launch read-only; system customization requires an explicit flag and typed confirmation.
 - [ ] Build and runtime-test TLS rejection behavior after the most recent Phase 0 source changes.
 - [ ] Complete the remaining network, download-integrity, and system-impact review before distributing builds.
 

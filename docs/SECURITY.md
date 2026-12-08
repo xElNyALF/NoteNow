@@ -34,6 +34,10 @@ The inherited application changes registry settings, manages processes, installs
 
 See [EXTERNAL_RESOURCES.md](EXTERNAL_RESOURCES.md) for the initial static endpoint inventory.
 
+## Explicit system-customization opt-in
+
+A normal launch is safe mode and does not start installations, registry updates, desktop changes, or background services. The full workflow requires `--enable-system-customization` and a typed `APPLY` confirmation before `Startup` or other customization tasks run. CI verifies this ordering.
+
 ## Startup preflight
 
 The `--diagnostics` mode is read-only. The application checks for its GeForce NOW marker before starting the Steam overlay watchers, so launching it outside the supported session does not start those background monitors. CI runs a diagnostics smoke test after building.

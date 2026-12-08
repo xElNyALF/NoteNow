@@ -19,6 +19,8 @@ The active NoteNOW project no longer compiles the inherited Steam overlay memory
 
 Remote catalog auto-launch is disabled by default; see the README for the explicit per-run opt-in flag.
 
+The default invocation is safe mode. The full customization workflow is gated by `--enable-system-customization` and a typed `APPLY` confirmation.
+
 ## Important
 
 Until these locations and remote manifests are migrated and tested, do **not** run NoteNOW and SalsaNOW side-by-side in the same session. They can refer to the same settings, installation folders, registry state, Steam files, and background processes.

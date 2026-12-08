@@ -61,12 +61,16 @@ $diagnosticsIndex = $program.IndexOf('"--diagnostics"', [StringComparison]::Ordi
 $selfTestIndex = $program.IndexOf('"--self-test"', [StringComparison]::Ordinal)
 $environmentGuardIndex = $program.IndexOf('if (!Directory.Exists(@"C:\Asgard"))', [StringComparison]::Ordinal)
 $launchGateIndex = $program.IndexOf('NoteExecutionPolicy.AllowRemoteCatalogLaunch = allowRemoteAppLaunch;', [StringComparison]::Ordinal)
+$customizationFlagIndex = $program.IndexOf('"--enable-system-customization"', [StringComparison]::Ordinal)
+$confirmationIndex = $program.IndexOf('Console.Write("Type APPLY to continue: ");', [StringComparison]::Ordinal)
+$safeModeIndex = $program.IndexOf('if (!enableSystemCustomization)', [StringComparison]::Ordinal)
+$startupIndex = $program.IndexOf('await Startup();', [StringComparison]::Ordinal)
 
-if ($diagnosticsIndex -lt 0 -or $selfTestIndex -lt 0 -or $environmentGuardIndex -lt 0 -or $launchGateIndex -lt 0) {
+if ($diagnosticsIndex -lt 0 -or $selfTestIndex -lt 0 -or $environmentGuardIndex -lt 0 -or $launchGateIndex -lt 0 -or $customizationFlagIndex -lt 0 -or $confirmationIndex -lt 0 -or $safeModeIndex -lt 0 -or $startupIndex -lt 0) {
     $violations.Add("Startup preflight, explicit launch policy, or GeForce NOW environment guard is missing.")
 }
-elseif (-not ($diagnosticsIndex -lt $environmentGuardIndex -and $selfTestIndex -lt $environmentGuardIndex)) {
-    $violations.Add("Diagnostics and self-tests must be evaluated before entering the GeForce NOW runtime.")
+elseif (-not ($diagnosticsIndex -lt $environmentGuardIndex -and $selfTestIndex -lt $environmentGuardIndex -and $safeModeIndex -lt $environmentGuardIndex -and $customizationFlagIndex -lt $confirmationIndex -and $confirmationIndex -lt $startupIndex)) {
+    $violations.Add("Safe mode, diagnostics, self-tests, and APPLY confirmation must precede system-customization startup.")
 }
 
 $blockedRuntimePatterns = @(
