@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Net;
+using System.Net.Cache;
 using System.Security.Cryptography;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
@@ -14,6 +15,8 @@ namespace NoteNOW
     /// </summary>
     internal static class NotePackageIntegrity
     {
+        private const long MaxPackageDownloadBytes = 4L * 1024L * 1024L * 1024L;
+
         private static readonly Regex Sha256Pattern = new Regex(
             @"\A[0-9a-fA-F]{64}\z",
             RegexOptions.CultureInvariant | RegexOptions.Compiled);
@@ -32,6 +35,10 @@ namespace NoteNOW
             if (string.IsNullOrWhiteSpace(path) || !File.Exists(path))
                 return false;
 
+            var info = new FileInfo(path);
+            if (info.Length <= 0 || info.Length > MaxPackageDownloadBytes)
+                return false;
+
             using (var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read))
             using (var sha256 = SHA256.Create())
             {
@@ -42,14 +49,10 @@ namespace NoteNOW
         }
 
         public static async Task<string> DownloadVerifiedToTempAsync(
-            WebClient client,
             string url,
             string destinationPath,
             string expectedSha256)
         {
-            if (client == null)
-                throw new ArgumentNullException(nameof(client));
-
             string expected = NormalizeSha256(expectedSha256, "Package SHA-256");
             Uri uri = NoteNowEndpoints.RequireHttpsUri(url, "Package download URL");
             string directory = Path.GetDirectoryName(Path.GetFullPath(destinationPath));
@@ -61,7 +64,8 @@ namespace NoteNOW
 
             try
             {
-                await client.DownloadFileTaskAsync(uri, temporaryPath);
+                await DownloadHttpsFileAsync(uri, temporaryPath);
+
                 if (!VerifyFile(temporaryPath, expected))
                     throw new InvalidDataException("Downloaded package SHA-256 does not match the catalog value.");
 
@@ -71,6 +75,100 @@ namespace NoteNOW
             {
                 TryDeleteFile(temporaryPath);
                 throw;
+            }
+        }
+
+        private static async Task DownloadHttpsFileAsync(Uri initialUri, string destinationPath)
+        {
+            Uri currentUri = NoteNowEndpoints.RequireHttpsUri(initialUri.AbsoluteUri, "Package download URL");
+
+            for (int redirects = 0; ; redirects++)
+            {
+                var request = (HttpWebRequest)WebRequest.Create(currentUri);
+                request.Method = "GET";
+                request.AllowAutoRedirect = false;
+                request.Timeout = 30000;
+                request.ReadWriteTimeout = 30000;
+                request.UserAgent = "NoteNOW";
+                request.CachePolicy = new HttpRequestCachePolicy(HttpRequestCacheLevel.NoCacheNoStore);
+
+                HttpWebResponse response;
+                try
+                {
+                    response = (HttpWebResponse)await request.GetResponseAsync().ConfigureAwait(false);
+                }
+                catch (WebException ex)
+                {
+                    var errorResponse = ex.Response as HttpWebResponse;
+                    if (errorResponse != null)
+                    {
+                        string message = "Package download failed with HTTP " +
+                            (int)errorResponse.StatusCode + " " + errorResponse.StatusDescription + ".";
+                        errorResponse.Dispose();
+                        throw new WebException(message, ex);
+                    }
+
+                    throw;
+                }
+
+                using (response)
+                {
+                    int statusCode = (int)response.StatusCode;
+                    if (statusCode == 301 || statusCode == 302 || statusCode == 303 ||
+                        statusCode == 307 || statusCode == 308)
+                    {
+                        if (redirects >= 5)
+                            throw new InvalidDataException("Package download exceeded the redirect limit.");
+
+                        string location = response.Headers[HttpResponseHeader.Location];
+                        if (string.IsNullOrWhiteSpace(location))
+                            throw new InvalidDataException("Package download redirect did not include a location.");
+
+                        currentUri = NoteNowEndpoints.RequireHttpsUri(
+                            new Uri(currentUri, location).AbsoluteUri,
+                            "Package redirect URL");
+                        continue;
+                    }
+
+                    if (statusCode < 200 || statusCode >= 300)
+                        throw new InvalidDataException("Package download returned an unexpected HTTP status.");
+
+                    NoteNowEndpoints.RequireHttpsUri(response.ResponseUri.AbsoluteUri, "Final package download URL");
+
+                    if (response.ContentLength == 0 || response.ContentLength > MaxPackageDownloadBytes)
+                        throw new InvalidDataException("Package download size is outside the permitted range.");
+
+                    using (Stream source = response.GetResponseStream())
+                    using (var target = new FileStream(
+                        destinationPath,
+                        FileMode.CreateNew,
+                        FileAccess.Write,
+                        FileShare.None,
+                        81920,
+                        FileOptions.SequentialScan))
+                    {
+                        if (source == null)
+                            throw new InvalidDataException("Package download response did not contain a body.");
+
+                        byte[] buffer = new byte[81920];
+                        long totalBytes = 0;
+                        int bytesRead;
+                        while ((bytesRead = await source.ReadAsync(buffer, 0, buffer.Length).ConfigureAwait(false)) > 0)
+                        {
+                            totalBytes += bytesRead;
+                            if (totalBytes > MaxPackageDownloadBytes)
+                                throw new InvalidDataException("Package download exceeded the maximum permitted size.");
+
+                            await target.WriteAsync(buffer, 0, bytesRead).ConfigureAwait(false);
+                        }
+
+                        if (totalBytes <= 0 ||
+                            (response.ContentLength >= 0 && totalBytes != response.ContentLength))
+                            throw new InvalidDataException("Package download was empty or incomplete.");
+                    }
+
+                    return;
+                }
             }
         }
 
