@@ -17,6 +17,15 @@
 - [x] Centralize SalsaNOW compatibility URLs in `NoteNowEndpoints`.
 - [x] Add safe ZIP extraction and validate remote manifest paths and HTTPS URLs.
 - [x] Add automated ZIP/path/URL self-tests to Windows CI.
+- [x] Require a SHA-256 digest for app, silent-app, and desktop-shell package entries.
+- [x] Verify downloaded bytes before executable promotion or ZIP extraction.
+- [x] Stage archive updates and preserve the existing directory until the replacement is ready.
+- [x] Remove automatic deletion of silent-app files based on a remote catalog.
+- [x] Disable recovery payload downloads and the inherited automatic .NET runtime downloader pending verified package provenance.
+- [x] Add SHA-256 known-answer and mismatch self-tests to `--self-test`.
+- [ ] Authenticate package manifests with a signature verified by an embedded public key.
+- [ ] Migrate remaining runtime catalogs and assets to NoteNOW-controlled infrastructure.
+
 - [x] Remove inherited Steam overlay memory-hook/injection and Steam proxy-bypass modules from the active NoteNOW build.
 - [x] Require explicit opt-in before remote application catalogs can auto-launch a process.
 - [x] Make default launch read-only; system customization requires an explicit flag and typed confirmation.
